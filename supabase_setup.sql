@@ -13,6 +13,9 @@ create table if not exists public.movies (
     created_at timestamptz not null default now()
 );
 
+alter table public.movies
+    add column if not exists allow_offline_downloads boolean not null default false;
+
 create table if not exists public.movie_ratings (
     movie_id text not null references public.movies(id) on delete cascade,
     voter_id text not null,

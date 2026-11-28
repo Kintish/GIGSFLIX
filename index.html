@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GIGSFLIX - Watch Movies</title>
+<meta name="theme-color" content="#e50914">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/gigsflix-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -70,6 +73,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .movie-info p { font-size: 12px; color: #aaa; }
 .movie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .movie-actions button { width: 100%; min-width: 0; padding: 10px 6px; font-size: 12px; }
+.offline-download-button { grid-column: 1 / -1; background: #292929; color: white; border: 1px solid #444; }
+.offline-download-button:hover { background: #3a3a3a; }
+.offline-download-button[aria-pressed="true"] { border-color: #3a8b57; color: #a7e7b9; }
+.offline-download-button:disabled { cursor: not-allowed; opacity: .65; }
+.offline-library-note { margin: -8px 0 18px; color: #aaa; font-size: 14px; }
+.offline-library-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+.offline-library-status { color: #aaa; font-size: 13px; }
+.offline-remove-button { background: #292929; color: white; border: 1px solid #444; }
 .preview-button { background: #292929; color: white; border: 1px solid #444; }
 .preview-button:hover { background: #3a3a3a; }
 .empty { color: #888; padding: 50px 10px; text-align: center; grid-column: 1 / -1; background: #151515; border-radius: 8px; }
@@ -87,7 +98,10 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .modal input, .modal textarea, .modal select { width: 100%; padding: 13px; margin-bottom: 14px; background: #292929; border: 1px solid #444; color: white; border-radius: 5px; font-size: 14px; }
 .modal textarea { height: 90px; resize: vertical; }
 .full { width: 100%; margin-bottom: 10px; }
-.admin-movie { background: #292929; padding: 12px; border-radius: 5px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.admin-movie { background: #292929; padding: 12px; border-radius: 5px; margin: 10px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.admin-offline-permission { display: flex; align-items: center; gap: 8px; color: #ccc; font-size: 13px; }
+.admin-offline-permission input { width: 18px; height: 18px; padding: 0; margin: 0; border: 0; background: transparent; accent-color: #e50914; }
+#movieAllowOfflineDownloads { flex: 0 0 20px; width: 20px; height: 20px; padding: 0; margin: 2px 0 0; border: 0; background: transparent; accent-color: #e50914; }
 .analytics-panel { margin: 0 0 28px; padding: 18px; border: 1px solid #333; border-radius: 8px; background: #111; }
 .analytics-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .analytics-header h3 { margin-bottom: 6px; }
@@ -253,6 +267,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
         <a href="#movies" onclick="clearCatalogSearch()">Movies</a>
         <a href="#series" onclick="clearCatalogSearch()">Series</a>
         <a href="#animations" onclick="clearCatalogSearch()">Animations</a>
+        <a href="#offlineDownloads">Downloads</a>
         <a href="#customer-service">Support</a>
         <button class="red" type="button" onclick="openLogin()">Admin</button>
     </nav>
@@ -300,6 +315,16 @@ document.addEventListener("click", event => {
 <section class="section" id="animations">
     <h2>Animations</h2>
     <div class="movies" id="animationGrid"></div>
+</section>
+
+<section class="section" id="offlineDownloads">
+    <h2>My Offline Downloads</h2>
+    <p class="offline-library-note">Only titles approved for offline distribution are downloadable. Saved movies stay in this browser on this device and do not appear in your device's Downloads folder.</p>
+    <div class="offline-library-actions">
+        <p class="offline-library-status" id="offlineStorageStatus" role="status" aria-live="polite">Checking offline storage…</p>
+        <button class="offline-remove-button" id="clearOfflineDownloads" type="button" onclick="clearOfflineDownloads()">CLEAR ALL</button>
+    </div>
+    <div class="movies" id="offlineMovieGrid"></div>
 </section>
 
 <section class="section" id="customer-service">
@@ -393,6 +418,10 @@ document.addEventListener("click", event => {
                 <option>Animations</option>
                 <option>Other</option>
             </select>
+            <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;cursor:pointer">
+                <input type="checkbox" id="movieAllowOfflineDownloads">
+                <span>Allow offline downloads (only for titles cleared for offline distribution)</span>
+            </label>
             <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:14px;cursor:pointer">
                 <input type="checkbox" id="movieAllowRatings" checked style="width:20px;height:20px;margin:0;accent-color:#e50914">
                 Allow viewers to rate this movie
@@ -467,9 +496,276 @@ let analyticsHeartbeatTimer = null;
 let analyticsWriteError = "";
 let analyticsPlaybackMovie = null;
 let analyticsPlaybackRecorded = false;
+const OFFLINE_MOVIES_CACHE = "gigsflix-offline-movies-v1";
+const OFFLINE_MOVIES_KEY = "gigsflix_offline_movies";
+let offlineMovies = loadOfflineMovies();
+const offlineDownloadStates = new Set();
 
 function saveMovies() {
     localStorage.setItem("gigsflix_movies", JSON.stringify(movies));
+}
+
+function loadOfflineMovies() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(OFFLINE_MOVIES_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        console.error("Offline download list could not be read:", error);
+        return [];
+    }
+}
+
+function saveOfflineMovies() {
+    try {
+        localStorage.setItem(OFFLINE_MOVIES_KEY, JSON.stringify(offlineMovies));
+        return true;
+    } catch (error) {
+        console.error("Offline download list could not be saved:", error);
+        return false;
+    }
+}
+
+function offlineMovieRequest(movieId) {
+    return new Request(new URL(`__gigsflix_offline__/${encodeURIComponent(String(movieId))}`, document.baseURI));
+}
+
+function updateOfflineStatus(message) {
+    const status = document.getElementById("offlineStorageStatus");
+    if (status) status.textContent = message;
+}
+
+function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return `${(bytes / (1024 ** unitIndex)).toFixed(unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+}
+
+function updateOfflineButtons() {
+    document.querySelectorAll("[data-offline-movie-id]").forEach(updateOfflineButton);
+}
+
+function updateOfflineButton(button) {
+    const canStoreOffline = window.isSecureContext &&
+        "caches" in window &&
+        "serviceWorker" in navigator;
+    const movieId = button.dataset.offlineMovieId;
+    const isDownloaded = offlineMovies.some(item => String(item.id) === movieId);
+    const isDownloading = offlineDownloadStates.has(movieId);
+    const hasVideo = button.dataset.hasVideo === "true";
+    const isAllowed = button.dataset.offlineAllowed === "true";
+    const isAdaptiveStream = button.dataset.adaptiveStream === "true";
+    button.hidden = !isAllowed;
+    button.disabled = !canStoreOffline || !hasVideo || isAdaptiveStream || isDownloading;
+    button.setAttribute("aria-pressed", String(isDownloaded));
+    button.textContent = isDownloading
+        ? "SAVING…"
+        : isDownloaded ? "REMOVE DOWNLOAD" : "DOWNLOAD OFFLINE";
+    button.title = canStoreOffline
+        ? !hasVideo ? "No video file is available for this movie"
+            : isAdaptiveStream ? "Offline downloads do not support adaptive video streams"
+                : isDownloaded ? "Remove this movie from this device"
+                    : "Save this movie in GIGSFLIX for offline viewing"
+        : "Offline downloads require a supported browser and a secure connection";
+}
+
+async function renderOfflineDownloads() {
+    const grid = document.getElementById("offlineMovieGrid");
+    if (!grid) return;
+
+    grid.replaceChildren();
+    const totalBytes = offlineMovies.reduce((total, item) => total + (Number(item.sizeBytes) || 0), 0);
+    updateOfflineStatus(`${offlineMovies.length} movie${offlineMovies.length === 1 ? "" : "s"} saved · ${formatBytes(totalBytes)} used in this browser`);
+    document.getElementById("clearOfflineDownloads").disabled = offlineMovies.length === 0;
+
+    if (offlineMovies.length === 0) {
+        grid.innerHTML = '<div class="empty">No offline downloads yet. Choose DOWNLOAD OFFLINE on a movie to save it on this device.</div>';
+        updateOfflineButtons();
+        return;
+    }
+
+    for (const movie of offlineMovies) {
+        const card = document.createElement("article");
+        card.className = "movie";
+        const image = document.createElement("img");
+        image.alt = movie.title;
+        image.loading = "lazy";
+        if (movie.poster) image.src = movie.poster;
+        image.onerror = function() { this.style.display = "none"; };
+
+        const info = document.createElement("div");
+        info.className = "movie-info";
+        const title = document.createElement("h3");
+        title.textContent = movie.title;
+        const details = document.createElement("p");
+        const fileSize = Number(movie.sizeBytes) > 0 ? formatBytes(Number(movie.sizeBytes)) : "size unavailable";
+        details.textContent = `${movie.genre || "Movie"} · ${fileSize}`;
+        const actions = document.createElement("div");
+        actions.className = "movie-actions";
+
+        const play = document.createElement("button");
+        play.className = "red";
+        play.textContent = "WATCH OFFLINE";
+        play.onclick = () => playMovie(movie.id, false, true);
+
+        const remove = document.createElement("button");
+        remove.className = "offline-remove-button";
+        remove.textContent = "REMOVE";
+        remove.onclick = () => removeOfflineMovie(movie.id);
+        actions.append(play, remove);
+        info.append(title, details, actions);
+        card.append(image, info);
+        grid.append(card);
+    }
+
+    updateOfflineButtons();
+}
+
+async function downloadMovieOffline(movieId) {
+    const movie = movies.find(item => String(item.id) === String(movieId));
+    if (!movie) {
+        updateOfflineStatus("This movie is no longer available in the catalog.");
+        return;
+    }
+    if (movie.allowOfflineDownloads !== true) {
+        updateOfflineStatus("This title is not cleared for offline distribution.");
+        return;
+    }
+
+    const id = String(movie.id);
+    if (offlineDownloadStates.has(id)) return;
+    offlineDownloadStates.add(id);
+    updateOfflineButtons();
+    updateOfflineStatus(`Saving "${movie.title}" for offline viewing… Keep this page open until it finishes.`);
+
+    let cache;
+    let request;
+    try {
+        if (!window.isSecureContext || !("caches" in window) || !("serviceWorker" in navigator)) {
+            throw new Error("Offline downloads need a supported browser and a secure HTTPS connection.");
+        }
+
+        let response;
+        if (movie.videoBlob) {
+            const file = await getMedia(movie.id, "video");
+            if (!file) throw new Error("The original video file could not be found.");
+            response = new Response(file, {
+                headers: { "Content-Type": file.type || "video/mp4" }
+            });
+        } else {
+            if (!movie.video) throw new Error("This movie has no downloadable video source.");
+            if (navigator.onLine === false) throw new Error("Connect to the internet before downloading this movie.");
+            const source = new URL(movie.video, document.baseURI);
+            if (!["http:", "https:"].includes(source.protocol)) {
+                throw new Error("This movie source cannot be downloaded for offline use.");
+            }
+            if (/\.m3u8$/i.test(source.pathname)) {
+                throw new Error("Offline downloads currently support MP4 and WebM files, not adaptive streams.");
+            }
+            const result = await fetch(source.href, { mode: "cors", credentials: "omit" });
+            if (!result.ok) throw new Error(`The movie download failed (HTTP ${result.status}).`);
+            response = result;
+        }
+
+        const sourceType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+        const sourcePath = movie.video ? new URL(movie.video, document.baseURI).pathname : "";
+        const extensionSupported = /\.(mp4|webm)$/i.test(sourcePath);
+        const mediaSupported = /^video\/(mp4|webm)$/.test(sourceType) ||
+            (sourceType === "application/octet-stream" || !sourceType) && extensionSupported;
+        if (!mediaSupported) {
+            throw new Error("Offline downloads support MP4 or WebM video files only.");
+        }
+
+        const contentLength = Number(response.headers.get("content-length"));
+        if (Number.isFinite(contentLength) && contentLength > 0 && navigator.storage?.estimate) {
+            const estimate = await navigator.storage.estimate();
+            const available = Number(estimate.quota) - Number(estimate.usage);
+            if (Number.isFinite(available) && contentLength > available * 0.9) {
+                throw new Error(`There may not be enough browser storage. The movie needs about ${formatBytes(contentLength)}.`);
+            }
+        }
+
+        cache = await caches.open(OFFLINE_MOVIES_CACHE);
+        request = offlineMovieRequest(id);
+        await cache.put(request, response);
+
+        const metadata = {
+            id,
+            title: movie.title,
+            description: movie.description || "",
+            genre: movie.genre || "Movie",
+            poster: movie.poster || "",
+            sizeBytes: Number.isFinite(contentLength) && contentLength > 0 ? contentLength : 0,
+            downloadedAt: Date.now()
+        };
+        offlineMovies = [...offlineMovies.filter(item => String(item.id) !== id), metadata];
+        if (!saveOfflineMovies()) {
+            await cache.delete(request);
+            offlineMovies = offlineMovies.filter(item => String(item.id) !== id);
+            throw new Error("The download could not be added to your offline library. Check browser storage and try again.");
+        }
+
+        try {
+            if (navigator.storage?.persist) await navigator.storage.persist();
+        } catch (error) {
+            console.warn("Persistent browser storage could not be requested:", error);
+        }
+
+        await renderOfflineDownloads();
+        updateOfflineStatus(`"${movie.title}" is saved on this device for offline viewing.`);
+    } catch (error) {
+        console.error("Offline movie download failed:", error);
+        if (cache && request) await cache.delete(request).catch(cleanupError => {
+            console.error("Incomplete offline movie data could not be removed:", cleanupError);
+        });
+        updateOfflineStatus(error.message || "The movie could not be saved for offline viewing.");
+    } finally {
+        offlineDownloadStates.delete(id);
+        updateOfflineButtons();
+    }
+}
+
+async function removeOfflineMovie(movieId) {
+    const id = String(movieId);
+    try {
+        const cache = await caches.open(OFFLINE_MOVIES_CACHE);
+        await cache.delete(offlineMovieRequest(id));
+        offlineMovies = offlineMovies.filter(item => String(item.id) !== id);
+        if (!saveOfflineMovies()) throw new Error("The offline library could not be updated. Try again.");
+        await renderOfflineDownloads();
+        updateOfflineStatus("The movie was removed from this device.");
+    } catch (error) {
+        console.error("Offline movie could not be removed:", error);
+        updateOfflineStatus(error.message || "The offline movie could not be removed.");
+    }
+}
+
+async function clearOfflineDownloads() {
+    if (offlineMovies.length === 0 || !window.confirm("Remove all movies saved for offline viewing on this device?")) return;
+    try {
+        await caches.delete(OFFLINE_MOVIES_CACHE);
+        offlineMovies = [];
+        if (!saveOfflineMovies()) throw new Error("The offline library list could not be cleared. Try again.");
+        await renderOfflineDownloads();
+        updateOfflineStatus("All offline movies were removed from this device.");
+    } catch (error) {
+        console.error("Offline movie library could not be cleared:", error);
+        updateOfflineStatus(error.message || "The offline movie library could not be cleared.");
+    }
+}
+
+async function registerOfflineServiceWorker() {
+    if (!("serviceWorker" in navigator) || !window.isSecureContext) {
+        updateOfflineStatus("Offline site access needs a supported browser and a secure HTTPS connection.");
+        return;
+    }
+
+    try {
+        await navigator.serviceWorker.register(new URL("service-worker.js", document.baseURI));
+    } catch (error) {
+        console.error("Offline site support could not be installed:", error);
+        updateOfflineStatus("This browser could not enable offline site access. Check browser settings and reload.");
+    }
 }
 
 async function loadPublicMovies() {
@@ -494,6 +790,7 @@ async function loadPublicMovies() {
         description: movie.description,
         genre: movie.genre,
         allowRatings: movie.allow_ratings,
+        allowOfflineDownloads: movie.allow_offline_downloads === true,
         poster: movie.poster_url,
         video: movie.video_url,
         posterBlob: false,
@@ -544,7 +841,7 @@ async function publishMovie(movie, posterFile, videoFile, videoUrl) {
         publicVideoUrl = gigsSupabase.storage.from(SUPABASE_BUCKET).getPublicUrl(videoPath).data.publicUrl;
     }
 
-    const { error: insertError } = await gigsSupabase.from("movies").insert({
+    const movieRow = {
         id: movie.id,
         title: movie.title,
         description: movie.description,
@@ -554,7 +851,11 @@ async function publishMovie(movie, posterFile, videoFile, videoUrl) {
         video_url: publicVideoUrl,
         poster_path: posterPath,
         video_path: videoPath
-    });
+    };
+    if (movie.allowOfflineDownloads === true) {
+        movieRow.allow_offline_downloads = true;
+    }
+    const { error: insertError } = await gigsSupabase.from("movies").insert(movieRow);
     if (insertError) throw insertError;
 
     return { poster: posterUrl, video: publicVideoUrl, posterPath, videoPath };
@@ -1017,7 +1318,8 @@ async function addMovie(event) {
             posterBlob: false,
             videoBlob: false,
             genre,
-            allowRatings: document.getElementById("movieAllowRatings").checked
+            allowRatings: document.getElementById("movieAllowRatings").checked,
+            allowOfflineDownloads: document.getElementById("movieAllowOfflineDownloads").checked
         };
 
         submitButton.textContent = `UPLOADING ${qualityHeight}p PUBLICLY...`;
@@ -1263,6 +1565,24 @@ async function createMovieCard(movie, displayTitle = movie.title, metadata = mov
     const actions = document.createElement("div");
     actions.className = "movie-actions";
     actions.append(preview, play);
+
+    const offlineDownload = document.createElement("button");
+    offlineDownload.type = "button";
+    offlineDownload.className = "offline-download-button";
+    offlineDownload.dataset.offlineMovieId = String(movie.id);
+    offlineDownload.dataset.hasVideo = String(Boolean(movie.video || movie.videoBlob));
+    offlineDownload.dataset.offlineAllowed = String(movie.allowOfflineDownloads === true);
+    offlineDownload.dataset.adaptiveStream = String(Boolean(movie.video && /\.m3u8(?:$|[?#])/i.test(movie.video)));
+    offlineDownload.onclick = event => {
+        event.stopPropagation();
+        if (offlineMovies.some(item => String(item.id) === String(movie.id))) {
+            removeOfflineMovie(movie.id);
+        } else {
+            downloadMovieOffline(movie.id);
+        }
+    };
+    actions.appendChild(offlineDownload);
+    updateOfflineButton(offlineDownload);
 
     if (movie.allowRatings === false) {
         info.append(title, genre, actions);
@@ -1677,14 +1997,55 @@ function renderAdminMovies() {
         const title = document.createElement("span");
         title.textContent = movie.title;
 
+        const offlinePermissionLabel = document.createElement("label");
+        offlinePermissionLabel.className = "admin-offline-permission";
+        const offlinePermission = document.createElement("input");
+        offlinePermission.type = "checkbox";
+        offlinePermission.checked = movie.allowOfflineDownloads === true;
+        offlinePermission.setAttribute("aria-label", `Allow offline downloads for ${movie.title}`);
+        offlinePermission.onchange = () => updateOfflinePermission(movie, offlinePermission);
+        const offlinePermissionText = document.createElement("span");
+        offlinePermissionText.textContent = "Allow offline downloads";
+        offlinePermissionLabel.append(offlinePermission, offlinePermissionText);
+
         const remove = document.createElement("button");
         remove.className = "delete";
         remove.textContent = "DELETE";
         remove.onclick = () => deleteMovie(movie.id);
 
-        item.append(title, remove);
+        item.append(title, offlinePermissionLabel, remove);
         list.appendChild(item);
     });
+}
+
+async function updateOfflinePermission(movie, checkbox) {
+    if (!isAdmin || !gigsSupabase) {
+        checkbox.checked = movie.allowOfflineDownloads === true;
+        alert("Sign in as an administrator before changing offline download access.");
+        return;
+    }
+
+    checkbox.disabled = true;
+    try {
+        const { error } = await gigsSupabase
+            .from("movies")
+            .update({ allow_offline_downloads: checkbox.checked })
+            .eq("id", String(movie.id));
+        if (error) throw error;
+
+        movie.allowOfflineDownloads = checkbox.checked;
+        saveMovies();
+        await renderMovies();
+        startMovieBackdropSlideshow();
+        await renderTopRatedSlideshow();
+        renderAdminMovies();
+    } catch (error) {
+        console.error("Offline download permission could not be updated:", error);
+        checkbox.checked = movie.allowOfflineDownloads === true;
+        checkbox.disabled = false;
+        alert("The offline download setting could not be saved. Run the updated supabase_setup.sql and try again. " +
+            (error.message || ""));
+    }
 }
 
 async function deleteMovie(id) {
@@ -1857,11 +2218,14 @@ async function loadPlayerSource(source, requestId, playerError) {
     startPlayerPlayback(playerError, requestId);
 }
 
-async function playMovie(id, preview = false) {
-    const movie = movies.find(m => m.id === id);
+async function playMovie(id, preview = false, offlineOnly = false) {
+    const movie = movies.find(item => String(item.id) === String(id)) ||
+        offlineMovies.find(item => String(item.id) === String(id));
     if (!movie) return;
 
-    analyticsPlaybackMovie = preview ? null : movie;
+    const savedOfflineMovie = offlineMovies.find(item => String(item.id) === String(id));
+    const playFromOffline = offlineOnly || (!navigator.onLine && Boolean(savedOfflineMovie));
+    analyticsPlaybackMovie = preview || playFromOffline ? null : movie;
     analyticsPlaybackRecorded = false;
     const player = document.getElementById("player");
     const playerError = document.getElementById("playerError");
@@ -1882,7 +2246,20 @@ async function playMovie(id, preview = false) {
     }
 
     let source = movie.video;
-    if (movie.videoBlob) {
+    if (playFromOffline) {
+        try {
+            const cache = await caches.open(OFFLINE_MOVIES_CACHE);
+            const cachedVideo = await cache.match(offlineMovieRequest(id));
+            if (!cachedVideo) throw new Error("The offline video data is missing. Download this movie again while online.");
+            source = URL.createObjectURL(await cachedVideo.blob());
+        } catch (error) {
+            if (requestId !== playerRequestId) return;
+            playerError.textContent = error.message || "The offline movie could not be opened.";
+            playerError.style.display = "block";
+            document.getElementById("videoModal").style.display = "block";
+            return;
+        }
+    } else if (movie.videoBlob) {
         const videoFile = await getMedia(movie.id, "video");
         if (requestId !== playerRequestId) return;
         if (!videoFile) {
@@ -2010,6 +2387,12 @@ player.addEventListener("error", () => {
     playerError.style.display = "block";
 });
 
+registerOfflineServiceWorker();
+renderOfflineDownloads().catch(error => {
+    console.error("Offline library could not be displayed:", error);
+    updateOfflineStatus("The offline library could not be loaded. Reload the page and try again.");
+});
+updateOfflineButtons();
 startVisitorAnalytics();
 loadPublicMovies()
     .then(loadSharedRatings)
