@@ -28,6 +28,48 @@ self.addEventListener("activate", event => {
     );
 });
 
+self.addEventListener("message", event => {
+    const data = event.data || {};
+    const reply = event.ports[0];
+    if (data.type !== "CACHE_OFFLINE_MOVIE" || !reply) return;
+
+    const operation = (async () => {
+        try {
+            const source = new URL(data.videoUrl);
+            if (!["http:", "https:"].includes(source.protocol) ||
+                !/\.(?:mp4|webm)$/i.test(source.pathname) ||
+                typeof data.movieId !== "string" || data.movieId.length === 0) {
+                throw new Error("Only direct MP4 or WebM sources can be saved offline.");
+            }
+
+            const response = await fetch(source.href, { mode: "no-cors", credentials: "omit" });
+            if (response.type !== "opaque" && !response.ok) {
+                throw new Error(`The movie download failed (HTTP ${response.status}).`);
+            }
+
+            const cache = await caches.open(OFFLINE_MOVIES_CACHE);
+            const cacheKey = new Request(new URL(
+                `__gigsflix_offline__/${encodeURIComponent(data.movieId)}`,
+                self.registration.scope
+            ));
+            await cache.put(cacheKey, response);
+            reply.postMessage({
+                success: true,
+                opaque: response.type === "opaque",
+                contentLength: Number(response.headers.get("content-length")) || 0
+            });
+        } catch (error) {
+            console.error("Cross-origin offline movie download failed:", error);
+            reply.postMessage({
+                success: false,
+                error: error.message || "The video host refused the offline download."
+            });
+        }
+    })();
+
+    event.waitUntil(operation);
+});
+
 self.addEventListener("fetch", event => {
     const request = event.request;
     const url = new URL(request.url);

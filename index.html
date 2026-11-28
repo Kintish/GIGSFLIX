@@ -621,6 +621,33 @@ async function renderOfflineDownloads() {
     updateOfflineButtons();
 }
 
+async function cacheOfflineMovieWithoutCors(movie, source) {
+    const registration = await navigator.serviceWorker.ready;
+    const worker = navigator.serviceWorker.controller || registration.active;
+    if (!worker) throw new Error("Offline video storage is not ready. Reload GIGSFLIX and try again.");
+
+    return new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = event => {
+            channel.port1.close();
+            if (event.data && event.data.success) {
+                resolve(event.data);
+            } else {
+                reject(new Error(event.data?.error || "The video host refused the offline download."));
+            }
+        };
+        channel.port1.onmessageerror = () => {
+            channel.port1.close();
+            reject(new Error("The offline download could not be completed."));
+        };
+        worker.postMessage({
+            type: "CACHE_OFFLINE_MOVIE",
+            movieId: String(movie.id),
+            videoUrl: source.href
+        }, [channel.port2]);
+    });
+}
+
 async function downloadMovieOffline(movieId) {
     const movie = movies.find(item => String(item.id) === String(movieId));
     if (!movie) {
@@ -645,13 +672,18 @@ async function downloadMovieOffline(movieId) {
             throw new Error("Offline downloads need a supported browser and a secure HTTPS connection.");
         }
 
+        cache = await caches.open(OFFLINE_MOVIES_CACHE);
+        request = offlineMovieRequest(id);
         let response;
+        let contentLength = 0;
+        let cachedByServiceWorker = false;
         if (movie.videoBlob) {
             const file = await getMedia(movie.id, "video");
             if (!file) throw new Error("The original video file could not be found.");
             response = new Response(file, {
                 headers: { "Content-Type": file.type || "video/mp4" }
             });
+            contentLength = file.size;
         } else {
             if (!movie.video) throw new Error("This movie has no downloadable video source.");
             if (navigator.onLine === false) throw new Error("Connect to the internet before downloading this movie.");
@@ -662,32 +694,38 @@ async function downloadMovieOffline(movieId) {
             if (/\.m3u8$/i.test(source.pathname)) {
                 throw new Error("Offline downloads currently support MP4 and WebM files, not adaptive streams.");
             }
-            const result = await fetch(source.href, { mode: "cors", credentials: "omit" });
-            if (!result.ok) throw new Error(`The movie download failed (HTTP ${result.status}).`);
-            response = result;
-        }
-
-        const sourceType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-        const sourcePath = movie.video ? new URL(movie.video, document.baseURI).pathname : "";
-        const extensionSupported = /\.(mp4|webm)$/i.test(sourcePath);
-        const mediaSupported = /^video\/(mp4|webm)$/.test(sourceType) ||
-            (sourceType === "application/octet-stream" || !sourceType) && extensionSupported;
-        if (!mediaSupported) {
-            throw new Error("Offline downloads support MP4 or WebM video files only.");
-        }
-
-        const contentLength = Number(response.headers.get("content-length"));
-        if (Number.isFinite(contentLength) && contentLength > 0 && navigator.storage?.estimate) {
-            const estimate = await navigator.storage.estimate();
-            const available = Number(estimate.quota) - Number(estimate.usage);
-            if (Number.isFinite(available) && contentLength > available * 0.9) {
-                throw new Error(`There may not be enough browser storage. The movie needs about ${formatBytes(contentLength)}.`);
+            try {
+                response = await fetch(source.href, { mode: "cors", credentials: "omit" });
+                if (!response.ok) throw new Error(`The movie download failed (HTTP ${response.status}).`);
+            } catch (error) {
+                if (!(error instanceof TypeError) || source.origin === location.origin) throw error;
+                const result = await cacheOfflineMovieWithoutCors(movie, source);
+                cachedByServiceWorker = true;
+                contentLength = Number(result.contentLength) || 0;
             }
         }
 
-        cache = await caches.open(OFFLINE_MOVIES_CACHE);
-        request = offlineMovieRequest(id);
-        await cache.put(request, response);
+        if (!cachedByServiceWorker) {
+            const sourceType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+            const sourcePath = movie.video ? new URL(movie.video, document.baseURI).pathname : "";
+            const extensionSupported = /\.(mp4|webm)$/i.test(sourcePath);
+            const mediaSupported = /^video\/(mp4|webm)$/.test(sourceType) ||
+                (sourceType === "application/octet-stream" || !sourceType) && extensionSupported;
+            if (!mediaSupported) {
+                throw new Error("Offline downloads support MP4 or WebM video files only.");
+            }
+
+            contentLength = Number(response.headers.get("content-length")) || contentLength;
+            if (contentLength > 0 && navigator.storage?.estimate) {
+                const estimate = await navigator.storage.estimate();
+                const available = Number(estimate.quota) - Number(estimate.usage);
+                if (Number.isFinite(available) && contentLength > available * 0.9) {
+                    throw new Error(`There may not be enough browser storage. The movie needs about ${formatBytes(contentLength)}.`);
+                }
+            }
+
+            await cache.put(request, response);
+        }
 
         const metadata = {
             id,
@@ -765,6 +803,22 @@ async function registerOfflineServiceWorker() {
     } catch (error) {
         console.error("Offline site support could not be installed:", error);
         updateOfflineStatus("This browser could not enable offline site access. Check browser settings and reload.");
+    }
+}
+
+async function ensureOfflineServiceWorkerControl() {
+    const registration = await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller && registration.active) {
+        await new Promise(resolve => {
+            const timeout = window.setTimeout(resolve, 3000);
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+                window.clearTimeout(timeout);
+                resolve();
+            }, { once: true });
+        });
+    }
+    if (!navigator.serviceWorker.controller) {
+        throw new Error("Reload GIGSFLIX once while online before watching this offline download.");
     }
 }
 
@@ -2251,7 +2305,12 @@ async function playMovie(id, preview = false, offlineOnly = false) {
             const cache = await caches.open(OFFLINE_MOVIES_CACHE);
             const cachedVideo = await cache.match(offlineMovieRequest(id));
             if (!cachedVideo) throw new Error("The offline video data is missing. Download this movie again while online.");
-            source = URL.createObjectURL(await cachedVideo.blob());
+            if (cachedVideo.type === "opaque") {
+                await ensureOfflineServiceWorkerControl();
+                source = offlineMovieRequest(id).url;
+            } else {
+                source = URL.createObjectURL(await cachedVideo.blob());
+            }
         } catch (error) {
             if (requestId !== playerRequestId) return;
             playerError.textContent = error.message || "The offline movie could not be opened.";
