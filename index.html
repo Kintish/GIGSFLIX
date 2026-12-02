@@ -1879,6 +1879,14 @@ function matchesSearch(movie, search) {
     if (!search) return true;
 
     const episode = getSeriesEpisode(movie);
+    const episodeNumberMatch = search.match(/\bepisode\s*(\d+)\b/);
+    const seasonNumberMatch = search.match(/\bseason\s*(\d+)\b/);
+    if (episodeNumberMatch && episode &&
+        (episode.episode !== Number(episodeNumberMatch[1]) ||
+            seasonNumberMatch && episode.season !== Number(seasonNumberMatch[1]))) {
+        return false;
+    }
+
     const category = getSearchCategory(movie, episode);
     const categoryPlural = category === "TV Series" ? "series" :
         category === "Animation" ? "animations" : "movies";
