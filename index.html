@@ -31,7 +31,10 @@ button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 17px; 
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid rgba(229,9,20,.75); outline-offset: 3px; }
 .red { background: linear-gradient(135deg, #ff2936, #c90012); color: white; box-shadow: 0 8px 22px rgba(229,9,20,.2); }
 .red:hover { background: linear-gradient(135deg, #ff4651, #df0a1a); box-shadow: 0 10px 26px rgba(229,9,20,.32); transform: translateY(-1px); }
-.hero { position: relative; isolation: isolate; min-height: 440px; padding: 92px 7%; background: radial-gradient(ellipse at 75% 45%, rgba(229,9,20,.14), transparent 32%), linear-gradient(90deg, rgba(8,8,8,.94) 0%, rgba(8,8,8,.69) 48%, rgba(8,8,8,.16) 100%), url("assets/cinematic-city.svg") center 58% / cover no-repeat; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid rgba(255,255,255,.08); }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 440px; padding: 92px 7%; background: #08080b; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid rgba(255,255,255,.08); }
+.hero::before { content: ""; position: absolute; z-index: 0; inset: -4%; background: url("assets/cinematic-city.svg") center 58% / cover no-repeat; animation: heroPan 28s ease-in-out infinite alternate; }
+.hero::after { content: ""; position: absolute; z-index: 1; inset: 0; background: radial-gradient(ellipse at 75% 42%, rgba(229,9,20,.2), transparent 34%), linear-gradient(90deg, rgba(6,6,9,.94) 0%, rgba(6,6,9,.73) 45%, rgba(6,6,9,.16) 100%), linear-gradient(0deg, #08080b 0%, transparent 38%, rgba(8,8,11,.16) 100%); pointer-events: none; }
+.hero > * { position: relative; z-index: 2; }
 .hero h1, .hero p, .hero button { text-shadow: 0 3px 18px rgba(0,0,0,.65); }
 .hero h1 { max-width: 860px; font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(56px, 7.5vw, 100px); line-height: .92; letter-spacing: 1px; margin-bottom: 20px; }
 .hero p { max-width: 620px; color: #dedee4; font-size: clamp(16px, 1.7vw, 19px); font-weight: 500; margin-bottom: 26px; }
@@ -94,7 +97,7 @@ footer { background: linear-gradient(180deg, rgba(17,17,21,.9), #0c0c0f); border
 footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .modal { display: none; position: fixed; z-index: 100; inset: 0; background: rgba(0,0,0,.93); overflow-y: auto; padding: 25px 12px; }
 .modal-content { background: #181818; max-width: 550px; margin: 30px auto; padding: 25px; border-radius: 10px; position: relative; }
-.video-modal-content { max-width: 1000px; }
+.video-modal-content { max-width: 1000px; animation: videoModalEnter .32s cubic-bezier(.2,.8,.2,1) both; }
 .video-modal-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .back-to-movies { background: #292929; color: white; border: 1px solid #444; }
 .back-to-movies:hover { background: #e50914; }
@@ -159,11 +162,13 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 @keyframes logoPop { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 65% { transform: scale(1.08) rotate(2deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes welcomeLine { to { width: min(420px, 70vw); } }
 @keyframes welcomeExit { to { opacity: 0; visibility: hidden; } }
+@keyframes heroPan { to { transform: scale(1.08) translateX(-1%); } }
+@keyframes videoModalEnter { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media(min-width:601px) {
     .movie img { aspect-ratio: 2 / 3; height: auto; }
 }
 
-@media(prefers-reduced-motion: reduce) { #welcomeIntro { display: none; animation: none; } .welcome-content, .welcome-play, .welcome-line, .movie-backdrop { animation: none; transition: none; } .movie, .movie img, button, .search { transition: none; } .welcome-line { width: min(420px, 70vw); } }
+@media(prefers-reduced-motion: reduce) { #welcomeIntro { display: none; animation: none; } .welcome-content, .welcome-play, .welcome-line, .movie-backdrop, .hero::before, .video-modal-content { animation: none; transition: none; } .movie, .movie img, button, .search { transition: none; } .welcome-line { width: min(420px, 70vw); } }
 @media(max-width:600px) {
     body::before { background-position: 55% center; }
     header { flex-wrap: wrap; row-gap: 8px; }
@@ -182,7 +187,8 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     .admin-movie { align-items: stretch; }
     .admin-movie span { min-width: 0; overflow-wrap: anywhere; }
     .admin-movie .delete { flex: 0 0 auto; }
-    .hero { min-height: 310px; background-position: 58% center; }
+    .hero { min-height: 310px; }
+    .hero::before { background-position: 58% center; }
     .hero h1 { font-size: clamp(42px, 14vw, 58px); }
     header { padding: 15px; }
     .logo { font-size: 20px; }
@@ -409,19 +415,21 @@ document.addEventListener("click", event => {
         <h3 style="margin-bottom:15px">Add New Movie</h3>
         <form onsubmit="addMovie(event)">
             <input type="text" id="movieTitle" placeholder="Movie title" required>
-            <textarea id="movieDescription" placeholder="Movie description" required></textarea>
+            <label for="movieDescription">Movie description</label>
+            <textarea id="movieDescription" placeholder="Write a short synopsis for viewers..." required></textarea>
             <label for="moviePoster">Movie poster image</label>
             <input type="file" id="moviePoster" accept="image/*">
-            <label for="movieVideo">Movie video file (optional if an MP4 link is provided)</label>
+            <label for="movieVideo">Movie video file (optional if a video link is provided)</label>
             <input type="file" id="movieVideo" accept="video/*">
-            <label for="movieVideoUrl">MP4 link</label>
-            <input type="url" id="movieVideoUrl" placeholder="https://example.com/movie.mp4">
-            <label for="movieQuality">Video quality</label>
-            <select id="movieQuality" required>
-                <option value="1080">1080p - Full HD</option>
-                <option value="720" selected>720p - HD</option>
-                <option value="480">480p - SD</option>
-                <option value="360">360p - Low</option>
+            <label for="movieVideoUrl">Movie video link (MP4 or HLS master playlist)</label>
+            <input type="url" id="movieVideoUrl" placeholder="https://example.com/movie.m3u8">
+            <p style="color:#aaa;font-size:12px;margin:-6px 0 14px">For viewer-selectable quality, provide an HLS master playlist (.m3u8) with multiple resolutions. A single MP4 has one quality.</p>
+            <label for="posterMaxHeight">Poster image max height</label>
+            <select id="posterMaxHeight" required>
+                <option value="1080">1080 pixels</option>
+                <option value="720" selected>720 pixels</option>
+                <option value="480">480 pixels</option>
+                <option value="360">360 pixels</option>
             </select>
             <label for="movieGenre">Movie category</label>
             <select id="movieGenre" required>
@@ -461,7 +469,7 @@ document.addEventListener("click", event => {
             <button class="close" type="button" aria-label="Close video player" onclick="closePlayer()">&times;</button>
         </div>
         <div class="video-stage" id="videoStage">
-            <video id="player" controls playsinline></video>
+            <video id="player" controls playsinline preload="none"></video>
             <div class="video-display-controls" role="group" aria-label="Video display settings">
                 <label class="video-quality-control" id="videoQualityControl" style="display:none">
                     Quality
@@ -495,7 +503,9 @@ const featuredMovies = [
     { id: "local-whistle-2025", title: "Whistle (2025)", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/whistle-2025/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/whistle-2025/movie.mp4" },
     { id: "local-saint-catherine", title: "Saint Catherine", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/saint-catherine/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/saint-catherine/movie.mp4" },
     { id: "local-until-dawn", title: "Until Dawn", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/until-dawn/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/until-dawn/movie.mp4" },
-    { id: "local-evil-dead-burn-2026", title: "Evil Dead Burn (2026)", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/evil-dead-burn-2026/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/evil-dead-burn-2026/movie.mp4" }
+    { id: "local-evil-dead-burn-2026", title: "Evil Dead Burn (2026)", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/evil-dead-burn-2026/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/evil-dead-burn-2026/movie.mp4" },
+    { id: "local-minions-and-monsters-2026", title: "Minions & Monsters (2026)", description: "", genre: "Animation", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/minions-and-monsters-2026/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/minions-and-monsters-2026/movie.mp4" },
+    { id: "local-matchbox-the-movie-2026", title: "Matchbox: The Movie (2026)", description: "", genre: "Action", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/matchbox-the-movie-2026/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/matchbox-the-movie-2026/movie.mp4" }
 ];
 let movies = JSON.parse(localStorage.getItem("gigsflix_movies") || "[]");
 let isAdmin = false;
@@ -1328,9 +1338,9 @@ function startAnalyticsRealtime() {
         });
 }
 
-async function resizePosterFile(posterFile, qualityHeight) {
+async function resizePosterFile(posterFile, maxHeight) {
     const bitmap = await createImageBitmap(posterFile);
-    const scale = Math.min(1, qualityHeight / bitmap.height);
+    const scale = Math.min(1, maxHeight / bitmap.height);
     const width = Math.max(2, Math.round(bitmap.width * scale));
     const height = Math.max(2, Math.round(bitmap.height * scale));
     const canvas = document.createElement("canvas");
@@ -1382,6 +1392,11 @@ async function addMovie(event) {
         return;
     }
 
+    if (!description) {
+        alert("Please add a movie description.");
+        return;
+    }
+
     if (posterFile && !posterFile.type.startsWith("image/")) {
         alert("The poster must be an image file.");
         return;
@@ -1408,10 +1423,10 @@ async function addMovie(event) {
 
     try {
         const id = Date.now();
-        const qualityHeight = Number(document.getElementById("movieQuality").value);
+        const posterMaxHeight = Number(document.getElementById("posterMaxHeight").value);
 
-        submitButton.textContent = `CHECKING ${qualityHeight}p SOURCE...`;
-        const resizedPoster = posterFile ? await resizePosterFile(posterFile, qualityHeight) : null;
+        submitButton.textContent = posterFile ? `RESIZING POSTER TO ${posterMaxHeight}px...` : "CHECKING VIDEO SOURCE...";
+        const resizedPoster = posterFile ? await resizePosterFile(posterFile, posterMaxHeight) : null;
         if (videoFile) await validateVideoFile(videoFile);
 
         const movie = {
@@ -1427,7 +1442,7 @@ async function addMovie(event) {
             allowOfflineDownloads: document.getElementById("movieAllowOfflineDownloads").checked
         };
 
-        submitButton.textContent = `UPLOADING ${qualityHeight}p PUBLICLY...`;
+        submitButton.textContent = "UPLOADING MOVIE...";
         const publicMedia = await publishMovie(movie, resizedPoster, videoFile, videoUrl);
         Object.assign(movie, publicMedia);
         movie.posterBlob = false;
@@ -2229,6 +2244,7 @@ function startPlayerPlayback(playerError, requestId) {
     player.play().catch(() => {
         if (requestId !== playerRequestId) return;
         player.controls = true;
+        document.getElementById("playerStatus").style.display = "none";
         playerError.textContent = "Press the play button to start this movie.";
         playerError.style.display = "block";
     });
@@ -2327,7 +2343,7 @@ async function loadPlayerSource(source, requestId, playerError) {
 
     player.src = source;
     player.load();
-    showPlayerStatus("Only one video quality is available for this title.");
+    showPlayerStatus("Starting movie…");
     startPlayerPlayback(playerError, requestId);
 }
 
@@ -2351,6 +2367,7 @@ async function playMovie(id, preview = false, offlineOnly = false) {
     document.getElementById("playerTitle").textContent =
         preview ? `Preview: ${movie.title}` : movie.title;
     document.getElementById("playerDescription").textContent = movie.description;
+    player.poster = movie.poster || "";
     playerError.style.display = "none";
     player.pause();
     if (hlsPlayer) {
@@ -2398,6 +2415,7 @@ async function playMovie(id, preview = false, offlineOnly = false) {
 
     player.pause();
     player.removeAttribute("src");
+    player.preload = "auto";
     player.load();
     document.getElementById("videoModal").style.display = "block";
 
@@ -2437,6 +2455,8 @@ function closePlayer() {
     player.pause();
     if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
     player.removeAttribute("src");
+    player.removeAttribute("poster");
+    player.preload = "none";
     player.load();
     document.getElementById("playerError").style.display = "none";
     document.getElementById("playerStatus").style.display = "none";
@@ -2452,6 +2472,12 @@ player.addEventListener("play", () => {
     if (!analyticsPlaybackMovie || analyticsPlaybackRecorded) return;
     analyticsPlaybackRecorded = true;
     recordVisitorEvent("movie_play", analyticsPlaybackMovie);
+});
+player.addEventListener("waiting", () => {
+    if (!player.paused) showPlayerStatus("Buffering movie…");
+});
+player.addEventListener("playing", () => {
+    document.getElementById("playerStatus").style.display = "none";
 });
 
 function updateFullscreenButton() {

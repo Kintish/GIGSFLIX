@@ -2,3 +2,5 @@ assets/movies/whistle-2025/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/saint-catherine/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/until-dawn/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/evil-dead-burn-2026/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/minions-and-monsters-2026/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/matchbox-the-movie-2026/movie.mp4 filter=lfs diff=lfs merge=lfs -text
