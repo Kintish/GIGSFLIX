@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/gigsflix-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,10 +18,11 @@ body { min-height: 100vh; background: #080808; color: white; font-family: "DM Sa
 body::before { content: ""; position: fixed; z-index: -3; inset: 0; background: url("assets/cinematic-city.svg") center 58% / cover no-repeat; }
 body::after { content: ""; position: fixed; z-index: -2; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,.52), rgba(5,5,5,.78) 58%, #080808 100%); }
 header { background: rgba(10,10,10,.88); backdrop-filter: blur(14px); padding: 18px 5%; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(255,255,255,.09); }
-.logo { display: flex; align-items: center; gap: 9px; color: #fff; font-family: "Bebas Neue", Impact, sans-serif; font-size: 34px; line-height: 1; font-weight: 400; letter-spacing: 2px; }
-.logo-mark { width: 38px; height: 38px; display: grid; place-items: center; background: #e50914; border-radius: 8px 8px 8px 2px; box-shadow: 0 8px 24px rgba(229, 9, 20, .28); }
-.logo-mark::before { content: ""; width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 12px solid white; margin-left: 3px; }
-.logo-accent { color: #e50914; }
+.logo { display: flex; align-items: center; gap: 10px; color: #fff; font-family: "Orbitron", "DM Sans", sans-serif; font-size: clamp(20px, 2.2vw, 26px); line-height: 1; font-weight: 800; letter-spacing: .04em; }
+.logo-mark { display: block; flex: 0 0 42px; width: 42px; height: 42px; filter: drop-shadow(0 7px 16px rgba(229, 9, 20, .3)); }
+.logo-mark img { display: block; width: 100%; height: 100%; }
+.logo-wordmark { display: inline-flex; align-items: center; white-space: nowrap; }
+.logo-accent { margin-left: .06em; color: #ff3545; text-shadow: 0 0 18px rgba(229, 9, 20, .32); }
 nav { display: flex; align-items: center; gap: 20px; }
 nav a { color: white; text-decoration: none; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; }
 nav button { min-height: 44px; }
@@ -178,8 +179,8 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     .hero { min-height: 310px; background-position: 58% center; }
     .hero h1 { font-size: clamp(42px, 14vw, 58px); }
     header { padding: 15px; }
-    .logo { font-size: 27px; }
-    .logo-mark { width: 32px; height: 32px; }
+    .logo { font-size: 20px; }
+    .logo-mark { flex-basis: 36px; width: 36px; height: 36px; }
     .welcome-logo { grid-template-columns: 58px auto; gap: 12px; }
     .welcome-play { width: 58px; height: 58px; }
     nav { gap: 10px; }
@@ -258,8 +259,8 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 <div class="movie-backdrop" id="movieBackdrop" aria-hidden="true"></div>
 <header>
     <div class="logo" aria-label="GIGSFLIX">
-        <span class="logo-mark" aria-hidden="true"></span>
-        <span>GIGS<span class="logo-accent">FLIX</span></span>
+        <span class="logo-mark" aria-hidden="true"><img src="assets/gigsflix-icon.svg" alt=""></span>
+        <span class="logo-wordmark"><span>GIGS</span><span class="logo-accent">FLIX</span></span>
     </div>
     <nav>
         <a href="#home">Home</a>
