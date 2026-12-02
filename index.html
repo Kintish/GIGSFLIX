@@ -472,6 +472,12 @@ let gigsSupabase = null;
 if (window.supabase && typeof window.supabase.createClient === "function") {
     gigsSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
+const featuredMovies = [
+    { id: "local-whistle-2025", title: "Whistle (2025)", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/whistle-2025/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/whistle-2025/movie.mp4" },
+    { id: "local-saint-catherine", title: "Saint Catherine", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/saint-catherine/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/saint-catherine/movie.mp4" },
+    { id: "local-until-dawn", title: "Until Dawn", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/until-dawn/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/until-dawn/movie.mp4" },
+    { id: "local-evil-dead-burn-2026", title: "Evil Dead Burn (2026)", description: "", genre: "Horror", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/evil-dead-burn-2026/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/evil-dead-burn-2026/movie.mp4" }
+];
 let movies = JSON.parse(localStorage.getItem("gigsflix_movies") || "[]");
 let isAdmin = false;
 let sharedRatingStats = new Map();
@@ -504,6 +510,21 @@ const offlineDownloadStates = new Set();
 function saveMovies() {
     localStorage.setItem("gigsflix_movies", JSON.stringify(movies));
 }
+
+function normalizeMovieTitle(title) {
+    return String(title || "").trim().toLowerCase();
+}
+
+function seedFeaturedMovies() {
+    const featuredTitles = new Set(featuredMovies.map(movie => normalizeMovieTitle(movie.title)));
+    movies = [
+        ...featuredMovies,
+        ...movies.filter(movie => !featuredTitles.has(normalizeMovieTitle(movie.title)))
+    ];
+    saveMovies();
+}
+
+seedFeaturedMovies();
 
 function loadOfflineMovies() {
     try {
@@ -854,7 +875,18 @@ async function loadPublicMovies() {
     }));
 
     if (publicMovies.length) {
-        movies = publicMovies;
+        const publicIds = new Set(publicMovies.map(movie => String(movie.id)));
+        const publicTitles = new Set(publicMovies.map(movie => normalizeMovieTitle(movie.title)));
+        const localMovies = movies.filter(movie =>
+            !publicIds.has(String(movie.id)) &&
+            !publicTitles.has(normalizeMovieTitle(movie.title))
+        );
+        const featuredTitles = new Set(featuredMovies.map(movie => normalizeMovieTitle(movie.title)));
+        const prioritized = featuredMovies.filter(movie => localMovies.some(localMovie =>
+            normalizeMovieTitle(localMovie.title) === normalizeMovieTitle(movie.title)
+        ));
+        const otherLocalMovies = localMovies.filter(movie => !featuredTitles.has(normalizeMovieTitle(movie.title)));
+        movies = [...prioritized, ...publicMovies, ...otherLocalMovies];
         saveMovies();
     }
 }
