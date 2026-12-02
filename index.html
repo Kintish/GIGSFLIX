@@ -146,23 +146,24 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .rating-value { flex: 1 1 100%; color: #aaa; font-size: 12px; margin-left: 0; overflow-wrap: anywhere; }
 .modal input[type="file"] { color: #ccc; }
 .modal input[type="file"]::file-selector-button { background: #e50914; color: white; border: none; border-radius: 4px; padding: 8px 10px; margin-right: 10px; font-weight: bold; cursor: pointer; }
-#welcomeIntro { display: none; }
-.welcome-logo { display: inline-grid; grid-template-columns: 74px auto; align-items: center; gap: 16px; margin-bottom: 16px; }
-.welcome-play { width: 74px; height: 74px; display: grid; place-items: center; border-radius: 16px 16px 16px 5px; background: #e50914; box-shadow: 0 18px 50px rgba(229, 9, 20, .38); animation: logoPop .9s cubic-bezier(.2,.8,.2,1) both; }
-.welcome-play::before { content: ""; width: 0; height: 0; border-top: 16px solid transparent; border-bottom: 16px solid transparent; border-left: 24px solid white; margin-left: 5px; }
-.welcome-name { font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(48px, 9vw, 82px); font-weight: 400; line-height: 1; letter-spacing: 3px; }
-.welcome-name span { color: #e50914; }
-.welcome-tagline { color: #d2d2d2; font-family: "DM Sans", sans-serif; font-size: clamp(16px, 3vw, 24px); font-weight: 600; margin-top: 18px; letter-spacing: .2px; }
-.welcome-line { width: 0; height: 3px; margin: 28px auto 0; background: #e50914; animation: welcomeLine 1.2s .35s ease forwards; }
+#welcomeIntro { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 45%, rgba(86,7,18,.58), rgba(8,8,11,.96) 68%), #08080b; pointer-events: none; animation: welcomeExit .65s 1.9s ease forwards; }
+.welcome-content { width: min(100%, 720px); text-align: center; animation: welcomeRise .8s cubic-bezier(.2,.8,.2,1) both; }
+.welcome-logo { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 16px; }
+.welcome-play { display: block; flex: 0 0 clamp(58px, 8vw, 80px); width: clamp(58px, 8vw, 80px); height: clamp(58px, 8vw, 80px); object-fit: contain; filter: drop-shadow(0 16px 32px rgba(229,9,20,.42)); animation: logoPop .9s cubic-bezier(.2,.8,.2,1) both; }
+.welcome-name { font-family: "Orbitron", "DM Sans", sans-serif; font-size: clamp(32px, 7vw, 62px); font-weight: 800; line-height: 1; letter-spacing: .04em; white-space: nowrap; text-shadow: 0 8px 36px rgba(0,0,0,.4); animation: welcomeRise .8s .12s cubic-bezier(.2,.8,.2,1) both; }
+.welcome-name span { color: #ff3545; text-shadow: 0 0 28px rgba(229,9,20,.45); }
+.welcome-tagline { color: #d2d2d9; font-family: "DM Sans", sans-serif; font-size: clamp(12px, 2vw, 16px); font-weight: 700; margin-top: 18px; letter-spacing: .2em; text-transform: uppercase; animation: welcomeRise .7s .28s ease both; }
+.welcome-line { width: 0; height: 3px; margin: 28px auto 0; border-radius: 3px; background: linear-gradient(90deg, #a90012, #ff3545, #a90012); box-shadow: 0 0 22px rgba(229,9,20,.55); animation: welcomeLine 1.2s .35s ease forwards; }
 
 @keyframes welcomeRise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes logoPop { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 65% { transform: scale(1.08) rotate(2deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes welcomeLine { to { width: min(420px, 70vw); } }
+@keyframes welcomeExit { to { opacity: 0; visibility: hidden; } }
 @media(min-width:601px) {
     .movie img { aspect-ratio: 2 / 3; height: auto; }
 }
 
-@media(prefers-reduced-motion: reduce) { #welcomeIntro, .welcome-content, .welcome-play, .welcome-line, .movie-backdrop { animation: none; transition: none; } .movie, .movie img, button, .search { transition: none; } .welcome-line { width: min(420px, 70vw); } }
+@media(prefers-reduced-motion: reduce) { #welcomeIntro { display: none; animation: none; } .welcome-content, .welcome-play, .welcome-line, .movie-backdrop { animation: none; transition: none; } .movie, .movie img, button, .search { transition: none; } .welcome-line { width: min(420px, 70vw); } }
 @media(max-width:600px) {
     body::before { background-position: 55% center; }
     header { flex-wrap: wrap; row-gap: 8px; }
@@ -186,8 +187,9 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     header { padding: 15px; }
     .logo { font-size: 20px; }
     .logo-mark { flex-basis: 36px; width: 36px; height: 36px; }
-    .welcome-logo { grid-template-columns: 58px auto; gap: 12px; }
-    .welcome-play { width: 58px; height: 58px; }
+    .welcome-logo { gap: 12px; }
+    .welcome-play { flex-basis: 58px; width: 58px; height: 58px; }
+    .welcome-name { font-size: clamp(30px, 8vw, 42px); }
     nav { gap: 10px; }
     .movies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .movie img { height: auto; aspect-ratio: 2 / 3; }
@@ -262,6 +264,16 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 </style>
 </head>
 <body>
+<div id="welcomeIntro" aria-hidden="true">
+    <div class="welcome-content">
+        <div class="welcome-logo">
+            <img class="welcome-play" src="assets/gigsflix-icon.svg" alt="">
+            <div class="welcome-name">GIGS<span>FLIX</span></div>
+        </div>
+        <p class="welcome-tagline">Your next favorite starts here</p>
+        <div class="welcome-line"></div>
+    </div>
+</div>
 <div class="movie-backdrop" id="movieBackdrop" aria-hidden="true"></div>
 <header>
     <div class="logo" aria-label="GIGSFLIX">
