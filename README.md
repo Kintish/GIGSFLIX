@@ -33,7 +33,7 @@ Viewers can save titles to **My List**, use **Surprise Me** to start a random pl
 
 ## Featured carousel and browsing rows
 
-The home page presents series and animations in horizontally scrolling rows and movies in an individual-card grid, followed by the featured trailer carousel. The header search filters the catalog and displays matching results in a dedicated results section. **Continue Watching** appears below when playback progress is available. **Play 30s Preview** starts the first 30 seconds of the selected movie on demand; it is a movie preview, not a separate studio trailer. Previews are muted in the featured trailer area, stop at 30 seconds, and do not affect saved playback progress.
+The home page presents series and animations in horizontally scrolling rows and movies in an individual-card grid, followed by the featured trailer carousel. The header search matches all query words across titles, genres, descriptions, series, episodes, and categories; it supports partial words and punctuation/diacritics and ranks title matches first. Results appear in a dedicated section. **Continue Watching** appears below when playback progress is available. **Play 30s Preview** starts the first 30 seconds of the selected movie on demand; it is a movie preview, not a separate studio trailer. Previews are muted in the featured trailer area, stop at 30 seconds, and do not affect saved playback progress.
 
 ## Featured movie assets
 
