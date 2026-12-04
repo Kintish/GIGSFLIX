@@ -38,6 +38,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .hero h1, .hero p, .hero button { text-shadow: 0 3px 18px rgba(0,0,0,.65); }
 .hero h1 { max-width: 860px; font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(56px, 7.5vw, 100px); line-height: .92; letter-spacing: 1px; margin-bottom: 20px; }
 .hero p { max-width: 620px; color: #dedee4; font-size: clamp(16px, 1.7vw, 19px); font-weight: 500; margin-bottom: 26px; }
+.hero-kicker { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; color: #ff9aa2; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.hero-kicker span { width: 7px; height: 7px; border-radius: 50%; background: #ff3545; box-shadow: 0 0 14px rgba(255,53,69,.9); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions button { min-width: 150px; }
+.hero-secondary { background: rgba(15,15,20,.62); color: #fff; border: 1px solid rgba(255,255,255,.24); backdrop-filter: blur(10px); }
+.hero-secondary:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.5); transform: translateY(-1px); }
+.hero-status { min-height: 1.5em; margin: 12px 0 0 !important; color: #ffb6bc !important; font-size: 13px !important; }
 .section { max-width: 1440px; width: 100%; margin: 0 auto; padding: clamp(34px, 4vw, 54px) 5%; scroll-margin-top: 100px; }
 .section h2 { position: relative; width: fit-content; margin-bottom: 28px; font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(32px, 4vw, 44px); line-height: 1; font-weight: 400; letter-spacing: 1.5px; }
 .search-result-summary { color: #aaa; margin-bottom: 16px; }
@@ -73,8 +80,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .season-group summary::after { content: "+"; color: #e50914; font-size: 20px; line-height: 1; }
 .season-group[open] summary::after { content: "-"; }
 .season-episodes { padding: 14px; }
-.movie { background: linear-gradient(160deg, #1d1d23, #111115); border: 1px solid rgba(255,255,255,.075); border-radius: 12px; overflow: hidden; transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease; cursor: pointer; }
+.movie { position: relative; isolation: isolate; background: linear-gradient(160deg, #1d1d23, #111115); border: 1px solid rgba(255,255,255,.075); border-radius: 12px; overflow: hidden; transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease; cursor: pointer; }
+.movie::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 18%, rgba(255,255,255,.065) 43%, transparent 64%); transform: translateX(-120%); transition: transform .7s ease; }
 .movie:hover { transform: translateY(-5px); border-color: rgba(255,255,255,.2); box-shadow: 0 16px 34px rgba(0,0,0,.32); }
+.movie:hover::before { transform: translateX(120%); }
 .movie img { display: block; width: 100%; height: 230px; object-fit: cover; background: #25252c; transition: transform .4s ease; }
 .movie:hover img { transform: scale(1.035); }
 .movie-info { padding: 14px; }
@@ -82,6 +91,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .movie-info p { font-size: 12px; color: #a9a9b3; }
 .movie-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .movie-actions button { width: 100%; min-width: 0; padding: 10px 6px; font-size: 12px; border-radius: 7px; }
+.watchlist-button { grid-column: 1 / -1; background: linear-gradient(135deg, #292930, #202027); color: #f0d7d9; border: 1px solid rgba(255,255,255,.14); }
+.watchlist-button:hover { background: linear-gradient(135deg, #3a2529, #292027); border-color: rgba(255,90,105,.55); }
+.watchlist-button[aria-pressed="true"] { color: #ffb3bb; border-color: rgba(255,90,105,.48); }
+.watchlist-count { display: inline-flex; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 999px; background: #e50914; color: #fff; font-size: 11px; }
+.watchlist-count[hidden] { display: none; }
+.watchlist-note { margin: -10px 0 20px; color: #aaa; font-size: 14px; }
+.watch-progress { padding: 0 14px 12px; }
+.watch-progress-bar { height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.15); }
+.watch-progress-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e50914, #ff6873); box-shadow: 0 0 10px rgba(229,9,20,.45); }
+.watch-progress-label { display: block; margin-top: 6px; color: #bbb; font-size: 11px; }
+#continueWatching[hidden] { display: none; }
 .offline-download-button { grid-column: 1 / -1; background: #292930; color: white; border: 1px solid #45454f; }
 .offline-download-button:hover { background: #383840; border-color: #666674; }
 .offline-download-button[aria-pressed="true"] { border-color: #3a8b57; color: #a7e7b9; }
@@ -168,7 +188,12 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     .movie img { aspect-ratio: 2 / 3; height: auto; }
 }
 
-@media(prefers-reduced-motion: reduce) { #welcomeIntro { display: none; animation: none; } .welcome-content, .welcome-play, .welcome-line, .movie-backdrop, .hero::before, .video-modal-content { animation: none; transition: none; } .movie, .movie img, button, .search { transition: none; } .welcome-line { width: min(420px, 70vw); } }
+@media(prefers-reduced-motion: reduce) { #welcomeIntro { display: none; animation: none; } .welcome-content, .welcome-play, .welcome-line, .movie-backdrop, .hero::before, .video-modal-content { animation: none; transition: none; } .movie, .movie::before, .movie img, button, .search { transition: none; } .movie::before { display: none; } .welcome-line { width: min(420px, 70vw); } }
+@media(max-width:900px) {
+    header { flex-wrap: wrap; row-gap: 8px; }
+    nav { width: 100%; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+}
 @media(max-width:600px) {
     body::before { background-position: 55% center; }
     header { flex-wrap: wrap; row-gap: 8px; }
@@ -178,6 +203,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     nav button { padding: 8px 11px; font-size: 13px; }
     .hero { width: 100%; }
     .hero button { width: min(180px, 70%) !important; }
+    .hero-actions button { width: auto !important; min-width: 140px; }
     .section { padding: 24px 16px; }
     .search { max-width: none; }
     .modal { padding: 10px 8px; }
@@ -290,6 +316,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
         <a href="#home">Home</a>
         <a href="#catalogSearch">Search</a>
         <a href="#movies" onclick="clearCatalogSearch()">Movies</a>
+        <a href="#watchlist" onclick="clearCatalogSearch()">My List<span class="watchlist-count" id="watchlistCount" hidden>0</span></a>
         <a href="#series" onclick="clearCatalogSearch()">Series</a>
         <a href="#animations" onclick="clearCatalogSearch()">Animations</a>
         <a href="#offlineDownloads">Downloads</a>
@@ -305,9 +332,14 @@ document.addEventListener("click", event => {
 </script>
 
 <section class="hero" id="home">
+    <div class="hero-kicker"><span aria-hidden="true"></span>Your cinema, your way</div>
     <h1>Unlimited Entertainment.</h1>
     <p>Discover movies. Enjoy your favourite entertainment.</p>
-    <button class="red" style="width:140px" type="button" onclick="document.getElementById('movies').scrollIntoView()">Explore Movies</button>
+    <div class="hero-actions">
+        <button class="red" type="button" onclick="document.getElementById('movies').scrollIntoView()">Explore Movies</button>
+        <button class="hero-secondary" type="button" onclick="playRandomMovie()">Surprise Me</button>
+    </div>
+    <p class="hero-status" id="heroStatus" role="status" aria-live="polite"></p>
 </section>
 
 <section class="section" id="catalogSearch">
@@ -325,6 +357,17 @@ document.addEventListener("click", event => {
         <div class="top-rated-empty">Loading community ratings…</div>
     </div>
     <div class="top-rated-controls" id="topRatedControls"></div>
+</section>
+
+<section class="section" id="continueWatching" hidden aria-labelledby="continueWatchingHeading">
+    <h2 id="continueWatchingHeading">Continue Watching</h2>
+    <div class="movies" id="continueWatchingGrid"></div>
+</section>
+
+<section class="section" id="watchlist" aria-labelledby="watchlistHeading">
+    <h2 id="watchlistHeading">My Watchlist</h2>
+    <p class="watchlist-note" id="watchlistStatus" role="status" aria-live="polite">Your list is saved in this browser.</p>
+    <div class="movies" id="watchlistGrid"></div>
 </section>
 
 <section class="section" id="movies">
@@ -466,6 +509,7 @@ document.addEventListener("click", event => {
     <div class="modal-content video-modal-content">
         <div class="video-modal-toolbar">
             <button class="back-to-movies" type="button" onclick="closePlayer()">Back to movies</button>
+            <button class="back-to-movies" id="restartPlayerButton" type="button" onclick="restartPlayback()" hidden>Start over</button>
             <button class="close" type="button" aria-label="Close video player" onclick="closePlayer()">&times;</button>
         </div>
         <div class="video-stage" id="videoStage">
@@ -493,6 +537,8 @@ const SUPABASE_URL = "https://lpyimytnzilipwtdjiok.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_uUS65L2jiv0ewY_YL-eRDQ_GN1Jh2ht";
 const SUPABASE_BUCKET = "gigsflix-media";
 const ANALYTICS_SESSION_KEY = "gigsflix_analytics_session";
+const WATCHLIST_STORAGE_KEY = "gigsflix_watchlist_v1";
+const PLAYBACK_PROGRESS_STORAGE_KEY = "gigsflix_playback_progress_v1";
 const PREVIEW_DURATION_SECONDS = 30;
 const HLS_MIME_TYPE = "application/vnd.apple.mpegurl";
 let gigsSupabase = null;
@@ -515,6 +561,8 @@ const featuredMovies = [
     { id: "local-the-furious-2026", title: "The Furious (2026)", description: "", genre: "Action", allowRatings: true, allowOfflineDownloads: false, poster: "assets/movies/the-furious-2026/poster.jpg", video: "https://media.githubusercontent.com/media/Kintish/GIGSFLIX/main/assets/movies/the-furious-2026/movie.mp4" },
 ];
 let movies = JSON.parse(localStorage.getItem("gigsflix_movies") || "[]");
+let watchlistMovieIds = loadWatchlistMovieIds();
+let playbackProgress = loadPlaybackProgress();
 let isAdmin = false;
 let sharedRatingStats = new Map();
 let visitorMovieRatings = {};
@@ -538,6 +586,11 @@ let analyticsHeartbeatTimer = null;
 let analyticsWriteError = "";
 let analyticsPlaybackMovie = null;
 let analyticsPlaybackRecorded = false;
+let activePlaybackMovie = null;
+let activePlaybackIsPreview = false;
+let lastSavedPlaybackTime = 0;
+let pendingResumeTime = 0;
+let pendingResumeRequestId = 0;
 const OFFLINE_MOVIES_CACHE = "gigsflix-offline-movies-v1";
 const OFFLINE_MOVIES_KEY = "gigsflix_offline_movies";
 let offlineMovies = loadOfflineMovies();
@@ -545,6 +598,193 @@ const offlineDownloadStates = new Set();
 
 function saveMovies() {
     localStorage.setItem("gigsflix_movies", JSON.stringify(movies));
+}
+
+function loadWatchlistMovieIds() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(WATCHLIST_STORAGE_KEY) || "[]");
+        if (!Array.isArray(saved)) throw new TypeError("The saved watchlist is not a list.");
+        return new Set(saved
+            .filter(id => typeof id === "string" || typeof id === "number")
+            .map(String));
+    } catch (error) {
+        console.error("The watchlist could not be read:", error);
+        return new Set();
+    }
+}
+
+function saveWatchlistMovieIds() {
+    try {
+        localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify([...watchlistMovieIds]));
+        return true;
+    } catch (error) {
+        console.error("The watchlist could not be saved:", error);
+        return false;
+    }
+}
+
+function loadPlaybackProgress() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PLAYBACK_PROGRESS_STORAGE_KEY) || "[]");
+        if (!Array.isArray(saved)) throw new TypeError("Playback progress is not a list.");
+        return new Map(saved.filter(entry =>
+            Array.isArray(entry) &&
+            entry.length === 2 &&
+            (typeof entry[0] === "string" || typeof entry[0] === "number") &&
+            entry[1] &&
+            Number.isFinite(entry[1].currentTime) &&
+            Number.isFinite(entry[1].duration) &&
+            entry[1].currentTime > 0 &&
+            entry[1].duration > 0
+        ).map(([id, progress]) => [String(id), progress]));
+    } catch (error) {
+        console.error("Playback progress could not be read:", error);
+        return new Map();
+    }
+}
+
+function savePlaybackProgress() {
+    try {
+        localStorage.setItem(PLAYBACK_PROGRESS_STORAGE_KEY, JSON.stringify([...playbackProgress]));
+        return true;
+    } catch (error) {
+        console.error("Playback progress could not be saved:", error);
+        return false;
+    }
+}
+
+function getPlaybackProgress(movieId) {
+    const progress = playbackProgress.get(String(movieId));
+    if (!progress ||
+        !Number.isFinite(progress.currentTime) ||
+        !Number.isFinite(progress.duration) ||
+        progress.currentTime <= 5 ||
+        progress.currentTime >= progress.duration - 10) return null;
+    return progress;
+}
+
+function formatPlaybackTime(seconds) {
+    const totalSeconds = Math.max(0, Math.floor(seconds));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const remainingSeconds = totalSeconds % 60;
+    return hours
+        ? `${hours}:${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`
+        : `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function updateWatchlistCount() {
+    const count = document.getElementById("watchlistCount");
+    if (!count) return;
+    count.textContent = String(watchlistMovieIds.size);
+    count.hidden = watchlistMovieIds.size === 0;
+}
+
+function updateWatchlistButton(button) {
+    const movieId = button.dataset.watchlistMovieId;
+    const movie = movies.find(item => String(item.id) === movieId);
+    const isSaved = watchlistMovieIds.has(movieId);
+    button.textContent = isSaved ? "REMOVE FROM LIST" : "ADD TO MY LIST";
+    button.setAttribute("aria-label", isSaved
+        ? `Remove ${movie?.title || "movie"} from My List`
+        : `Add ${movie?.title || "movie"} to My List`);
+    button.setAttribute("aria-pressed", String(isSaved));
+}
+
+function updateWatchlistButtons() {
+    document.querySelectorAll("[data-watchlist-movie-id]").forEach(updateWatchlistButton);
+    updateWatchlistCount();
+}
+
+function toggleWatchlist(movieId) {
+    const id = String(movieId);
+    const wasSaved = watchlistMovieIds.has(id);
+    if (wasSaved) watchlistMovieIds.delete(id);
+    else watchlistMovieIds.add(id);
+
+    if (!saveWatchlistMovieIds()) {
+        if (wasSaved) watchlistMovieIds.add(id);
+        else watchlistMovieIds.delete(id);
+        document.getElementById("watchlistStatus").textContent =
+            "My List could not be saved in this browser. Check available storage and try again.";
+        updateWatchlistButtons();
+        return;
+    }
+
+    const movie = movies.find(item => String(item.id) === id);
+    document.getElementById("watchlistStatus").textContent = wasSaved
+        ? `${movie?.title || "Movie"} removed from My List.`
+        : `${movie?.title || "Movie"} added to My List.`;
+    updateWatchlistButtons();
+    renderWatchlist().catch(error => {
+        console.error("My List could not be displayed:", error);
+        document.getElementById("watchlistStatus").textContent =
+            "My List could not be refreshed. Reload the page and try again.";
+    });
+}
+
+async function renderWatchlist() {
+    const grid = document.getElementById("watchlistGrid");
+    const status = document.getElementById("watchlistStatus");
+    if (!grid || !status) return;
+
+    grid.replaceChildren();
+    updateWatchlistCount();
+    const savedMovies = movies.filter(movie => watchlistMovieIds.has(String(movie.id)));
+    if (!savedMovies.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = "<h3>Your list is empty.</h3><p>Add titles with the button on any movie card.</p>";
+        grid.appendChild(empty);
+        status.textContent = watchlistMovieIds.size
+            ? "Some saved titles are no longer available in the catalog."
+            : "Your list is saved in this browser.";
+        return;
+    }
+
+    status.textContent = `${savedMovies.length} saved title${savedMovies.length === 1 ? "" : "s"} · stored in this browser`;
+    for (const movie of savedMovies) {
+        grid.appendChild(await createMovieCard(movie));
+    }
+    updateWatchlistButtons();
+}
+
+async function renderContinueWatching() {
+    const section = document.getElementById("continueWatching");
+    const grid = document.getElementById("continueWatchingGrid");
+    if (!section || !grid) return;
+
+    const savedMovies = [...playbackProgress.entries()]
+        .map(([id, progress]) => ({
+            movie: movies.find(item => String(item.id) === id) ||
+                offlineMovies.find(item => String(item.id) === id),
+            progress
+        }))
+        .filter(item => item.movie && getPlaybackProgress(item.movie.id))
+        .sort((a, b) => (b.progress.updatedAt || 0) - (a.progress.updatedAt || 0));
+
+    grid.replaceChildren();
+    section.hidden = savedMovies.length === 0;
+    for (const item of savedMovies) {
+        grid.appendChild(await createMovieCard(item.movie));
+    }
+}
+
+function playRandomMovie() {
+    const candidates = movies.filter(movie =>
+        !getSeriesEpisode(movie) &&
+        (movie.genre || "").toLowerCase() !== "animations" &&
+        Boolean(movie.video || movie.videoBlob)
+    );
+    if (!candidates.length) {
+        document.getElementById("heroStatus").textContent =
+            "No playable movies are available yet. Try again when the catalog has finished loading.";
+        return;
+    }
+
+    const movie = candidates[Math.floor(Math.random() * candidates.length)];
+    document.getElementById("heroStatus").textContent = `Your pick: ${movie.title}`;
+    playMovie(movie.id);
 }
 
 function normalizeMovieTitle(title) {
@@ -1671,7 +1911,11 @@ async function createMovieCard(movie, displayTitle = movie.title, metadata = mov
 
     const play = document.createElement("button");
     play.className = "red";
-    play.textContent = "WATCH NOW";
+    const savedProgress = getPlaybackProgress(movie.id);
+    play.textContent = savedProgress ? "CONTINUE" : "WATCH NOW";
+    play.setAttribute("aria-label", savedProgress
+        ? `Continue ${movie.title} from ${formatPlaybackTime(savedProgress.currentTime)}`
+        : `Watch ${movie.title}`);
     play.onclick = event => {
         event.stopPropagation();
         setMovieBackdrop(posterSource);
@@ -1693,6 +1937,17 @@ async function createMovieCard(movie, displayTitle = movie.title, metadata = mov
     actions.className = "movie-actions";
     actions.append(preview, play);
 
+    const watchlistButton = document.createElement("button");
+    watchlistButton.type = "button";
+    watchlistButton.className = "watchlist-button";
+    watchlistButton.dataset.watchlistMovieId = String(movie.id);
+    watchlistButton.onclick = event => {
+        event.stopPropagation();
+        toggleWatchlist(movie.id);
+    };
+    updateWatchlistButton(watchlistButton);
+    actions.appendChild(watchlistButton);
+
     const offlineDownload = document.createElement("button");
     offlineDownload.type = "button";
     offlineDownload.className = "offline-download-button";
@@ -1711,9 +1966,35 @@ async function createMovieCard(movie, displayTitle = movie.title, metadata = mov
     actions.appendChild(offlineDownload);
     updateOfflineButton(offlineDownload);
 
+    if (savedProgress) {
+        const progress = document.createElement("div");
+        progress.className = "watch-progress";
+        const progressBar = document.createElement("div");
+        progressBar.className = "watch-progress-bar";
+        const percentage = Math.min(100, Math.round(
+            (savedProgress.currentTime / savedProgress.duration) * 100
+        ));
+        progressBar.setAttribute("role", "progressbar");
+        progressBar.setAttribute("aria-label", `${movie.title} playback progress`);
+        progressBar.setAttribute("aria-valuemin", "0");
+        progressBar.setAttribute("aria-valuemax", "100");
+        progressBar.setAttribute("aria-valuenow", String(percentage));
+        const fill = document.createElement("span");
+        fill.className = "watch-progress-fill";
+        fill.style.width = `${percentage}%`;
+        progressBar.appendChild(fill);
+        const label = document.createElement("span");
+        label.className = "watch-progress-label";
+        label.textContent = `Resume at ${formatPlaybackTime(savedProgress.currentTime)}`;
+        progress.append(progressBar, label);
+        card.append(image, progress);
+    } else {
+        card.appendChild(image);
+    }
+
     if (movie.allowRatings === false) {
         info.append(title, genre, actions);
-        card.append(image, info);
+        card.appendChild(info);
         return card;
     }
 
@@ -1767,7 +2048,7 @@ async function createMovieCard(movie, displayTitle = movie.title, metadata = mov
     rating.appendChild(ratingValue);
 
     info.append(title, genre, rating, actions);
-    card.append(image, info);
+    card.appendChild(info);
     return card;
 }
 
@@ -1955,7 +2236,7 @@ async function renderMovies() {
     const search = document.getElementById("search").value.trim().toLowerCase();
     const searchResultsSection = document.getElementById("searchResultsSection");
     const searchResults = document.getElementById("searchResults");
-    const catalogSections = ["topRated", "movies", "series", "animations"]
+    const catalogSections = ["topRated", "continueWatching", "watchlist", "movies", "series", "animations"]
         .map(id => document.getElementById(id));
 
     if (search) {
@@ -2001,6 +2282,9 @@ async function renderMovies() {
                 <h3>No movies available yet.</h3>
                 <p style="margin-top:10px">New movies will appear here when the admin adds them.</p>
             </div>`;
+        await renderWatchlist();
+        await renderContinueWatching();
+        return;
     } else {
         for (const movie of filtered) {
             grid.appendChild(await createMovieCard(movie));
@@ -2009,6 +2293,8 @@ async function renderMovies() {
 
     await renderSeriesMovies();
     await renderAnimationMovies("");
+    await renderWatchlist();
+    await renderContinueWatching();
 }
 
 async function renderSeriesMovies(search = "") {
@@ -2257,6 +2543,123 @@ function startPlayerPlayback(playerError, requestId) {
     });
 }
 
+function updateRestartPlaybackButton() {
+    const button = document.getElementById("restartPlayerButton");
+    if (!button) return;
+    button.hidden = !activePlaybackMovie ||
+        activePlaybackIsPreview ||
+        (!getPlaybackProgress(activePlaybackMovie.id) && pendingResumeTime <= 0);
+}
+
+function restorePlaybackPosition() {
+    if (!activePlaybackMovie ||
+        activePlaybackIsPreview ||
+        pendingResumeRequestId !== playerRequestId ||
+        pendingResumeTime <= 0 ||
+        !Number.isFinite(player.duration) ||
+        player.duration <= 0) return;
+
+    const targetTime = Math.min(pendingResumeTime, player.duration - 1);
+    pendingResumeTime = 0;
+    pendingResumeRequestId = 0;
+    if (targetTime <= 0) return;
+
+    try {
+        player.currentTime = targetTime;
+    } catch (error) {
+        console.warn("The saved movie position could not be restored:", error);
+        showPlayerStatus("The saved position could not be restored; playback will start from the beginning.");
+        updateRestartPlaybackButton();
+        return;
+    }
+
+    lastSavedPlaybackTime = targetTime;
+    showPlayerStatus(`Resuming from ${formatPlaybackTime(targetTime)}…`);
+    updateRestartPlaybackButton();
+}
+
+function saveCurrentPlaybackProgress(force = false) {
+    if (!activePlaybackMovie || activePlaybackIsPreview) return;
+
+    const currentTime = player.currentTime;
+    const duration = player.duration;
+    if (!Number.isFinite(currentTime) || !Number.isFinite(duration) || duration <= 0) return;
+
+    const movieId = String(activePlaybackMovie.id);
+    const previousProgress = playbackProgress.get(movieId);
+    if (currentTime <= 5 || duration - currentTime <= 10) {
+        if (!previousProgress) return;
+        playbackProgress.delete(movieId);
+        if (!savePlaybackProgress()) {
+            playbackProgress.set(movieId, previousProgress);
+            showPlayerStatus("Playback progress could not be updated in this browser.");
+            return;
+        }
+        updateRestartPlaybackButton();
+        renderContinueWatching().catch(error => {
+            console.error("Continue Watching could not be refreshed:", error);
+        });
+        return;
+    }
+
+    if (!force && Math.abs(currentTime - lastSavedPlaybackTime) < 5) return;
+    playbackProgress.set(movieId, {
+        currentTime: Math.floor(currentTime),
+        duration: Math.floor(duration),
+        updatedAt: Date.now()
+    });
+    if (!savePlaybackProgress()) {
+        if (previousProgress) playbackProgress.set(movieId, previousProgress);
+        else playbackProgress.delete(movieId);
+        showPlayerStatus("Playback progress could not be saved in this browser.");
+        return;
+    }
+
+    lastSavedPlaybackTime = currentTime;
+    updateRestartPlaybackButton();
+}
+
+function clearCompletedPlaybackProgress() {
+    if (!activePlaybackMovie || activePlaybackIsPreview) return;
+    const movieId = String(activePlaybackMovie.id);
+    const previousProgress = playbackProgress.get(movieId);
+    if (!previousProgress) return;
+
+    playbackProgress.delete(movieId);
+    if (!savePlaybackProgress()) {
+        playbackProgress.set(movieId, previousProgress);
+        showPlayerStatus("Completed playback could not be removed from Continue Watching.");
+        return;
+    }
+
+    updateRestartPlaybackButton();
+    renderContinueWatching().catch(error => {
+        console.error("Continue Watching could not be refreshed:", error);
+    });
+}
+
+function restartPlayback() {
+    if (!activePlaybackMovie || activePlaybackIsPreview) return;
+    const movieId = String(activePlaybackMovie.id);
+    const previousProgress = playbackProgress.get(movieId);
+    playbackProgress.delete(movieId);
+    if (!savePlaybackProgress()) {
+        if (previousProgress) playbackProgress.set(movieId, previousProgress);
+        showPlayerStatus("The saved position could not be cleared. Try again.");
+        return;
+    }
+
+    pendingResumeTime = 0;
+    pendingResumeRequestId = 0;
+    lastSavedPlaybackTime = 0;
+    if (player.readyState > 0) player.currentTime = 0;
+    updateRestartPlaybackButton();
+    showPlayerStatus("Restarting from the beginning…");
+    renderContinueWatching().catch(error => {
+        console.error("Continue Watching could not be refreshed:", error);
+    });
+}
+
 function renderVideoQualityOptions(hlsInstance) {
     const control = document.getElementById("videoQualityControl");
     const select = document.getElementById("videoQualitySelect");
@@ -2359,6 +2762,9 @@ async function playMovie(id, preview = false, offlineOnly = false) {
         offlineMovies.find(item => String(item.id) === String(id));
     if (!movie) return;
 
+    saveCurrentPlaybackProgress(true);
+    activePlaybackMovie = null;
+    activePlaybackIsPreview = false;
     const savedOfflineMovie = offlineMovies.find(item => String(item.id) === String(id));
     const playFromOffline = offlineOnly || (!navigator.onLine && Boolean(savedOfflineMovie));
     analyticsPlaybackMovie = preview || playFromOffline ? null : movie;
@@ -2424,6 +2830,13 @@ async function playMovie(id, preview = false, offlineOnly = false) {
     player.removeAttribute("src");
     player.preload = "auto";
     player.load();
+    activePlaybackMovie = movie;
+    activePlaybackIsPreview = preview;
+    lastSavedPlaybackTime = 0;
+    const savedProgress = preview ? null : getPlaybackProgress(movie.id);
+    pendingResumeTime = savedProgress ? savedProgress.currentTime : 0;
+    pendingResumeRequestId = pendingResumeTime > 0 ? requestId : 0;
+    updateRestartPlaybackButton();
     document.getElementById("videoModal").style.display = "block";
 
     try {
@@ -2449,6 +2862,11 @@ function stopPreviewAtLimit() {
 
 function closePlayer() {
     setMovieBackdrop("");
+    saveCurrentPlaybackProgress(true);
+    activePlaybackMovie = null;
+    activePlaybackIsPreview = false;
+    pendingResumeTime = 0;
+    pendingResumeRequestId = 0;
     playerRequestId++;
     previewEndTime = null;
     analyticsPlaybackMovie = null;
@@ -2467,7 +2885,11 @@ function closePlayer() {
     player.load();
     document.getElementById("playerError").style.display = "none";
     document.getElementById("playerStatus").style.display = "none";
+    updateRestartPlaybackButton();
     closeModal("videoModal");
+    renderContinueWatching().catch(error => {
+        console.error("Continue Watching could not be refreshed:", error);
+    });
 }
 
 const player = document.getElementById("player");
@@ -2485,6 +2907,19 @@ player.addEventListener("waiting", () => {
 });
 player.addEventListener("playing", () => {
     document.getElementById("playerStatus").style.display = "none";
+});
+player.addEventListener("loadedmetadata", restorePlaybackPosition);
+player.addEventListener("durationchange", restorePlaybackPosition);
+player.addEventListener("pause", () => saveCurrentPlaybackProgress(true));
+player.addEventListener("ended", clearCompletedPlaybackProgress);
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        saveCurrentPlaybackProgress(true);
+        return;
+    }
+    renderContinueWatching().catch(error => {
+        console.error("Continue Watching could not be refreshed:", error);
+    });
 });
 
 function updateFullscreenButton() {
@@ -2529,7 +2964,10 @@ document.addEventListener("fullscreenchange", updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 player.addEventListener("webkitbeginfullscreen", updateFullscreenButton);
 player.addEventListener("webkitendfullscreen", updateFullscreenButton);
-player.addEventListener("timeupdate", stopPreviewAtLimit);
+player.addEventListener("timeupdate", () => {
+    stopPreviewAtLimit();
+    saveCurrentPlaybackProgress();
+});
 player.addEventListener("seeking", stopPreviewAtLimit);
 player.addEventListener("error", () => {
     if (!player.currentSrc) return;
