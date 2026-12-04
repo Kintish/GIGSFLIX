@@ -18,3 +18,5 @@ assets/movies/lee-cronins-the-mummy-2026/movie.mp4 filter=lfs diff=lfs merge=lfs
 assets/movies/mortal-kombat-ii-2026/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/peaky-blinders-the-immortal-man/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/the-furious-2026/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/despicable-me-4-2024/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/steps-2026/movie.mp4 filter=lfs diff=lfs merge=lfs -text
