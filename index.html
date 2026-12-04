@@ -316,6 +316,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 #featuredTrailer .hero-actions button { min-width: 150px; }
 .hero-carousel-controls { position: absolute; z-index: 3; right: clamp(20px, 4vw, 68px); bottom: 58px; display: flex; align-items: center; gap: 12px; }
 .hero-carousel-controls button { display: grid; width: 48px; min-width: 48px; height: 48px; min-height: 48px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; background: rgba(10,10,14,.58); color: white; font-size: 29px; line-height: 1; backdrop-filter: blur(8px); }
+.hero-carousel-controls .hero-autoplay-toggle { width: auto; min-width: 64px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
 .hero-carousel-controls button:hover { background: rgba(229,9,20,.85); }
 .hero-dots { position: absolute; z-index: 3; left: clamp(24px, 6vw, 104px); bottom: 31px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; max-width: 42%; }
 .hero-dots button { width: 10px; min-width: 10px; height: 10px; min-height: 10px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.44); }
@@ -334,6 +335,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     #featuredTrailer .hero-description { max-width: 95%; }
     .hero-carousel-controls { right: 18px; bottom: 44px; gap: 8px; }
     .hero-carousel-controls button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; }
+    .hero-carousel-controls .hero-autoplay-toggle { width: auto; min-width: 54px; padding: 0 8px; font-size: 10px; }
     .hero-dots { left: 20px; bottom: 18px; max-width: calc(100% - 40px); }
     .movies:not(#searchResults) { gap: 12px; }
     .movies:not(#searchResults) > .movie { flex-basis: clamp(142px, 43vw, 180px); }
@@ -468,21 +470,6 @@ document.addEventListener("click", event => {
 });
 </script>
 
-<section class="section" id="series">
-    <h2>Popular Series</h2>
-    <div class="series-list" id="seriesList"></div>
-</section>
-
-<section class="section" id="movies">
-    <h2>Popular Movies</h2>
-    <div class="movies" id="movieGrid"></div>
-</section>
-
-<section class="section" id="animations">
-    <h2>Animations</h2>
-    <div class="movies" id="animationGrid"></div>
-</section>
-
 <section class="hero" id="featuredTrailer">
     <div class="hero-backdrop" aria-hidden="true">
         <img id="heroBackdropImage" src="assets/cinematic-city.svg" alt="">
@@ -503,10 +490,26 @@ document.addEventListener("click", event => {
         <p class="hero-status" id="heroStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="hero-carousel-controls" id="heroCarouselControls" hidden>
+        <button class="hero-autoplay-toggle" type="button" id="heroAutoplayToggle" aria-label="Pause featured slideshow" aria-pressed="false">Pause</button>
         <button type="button" id="heroPrevious" aria-label="Show previous featured movie">&lsaquo;</button>
         <button type="button" id="heroNext" aria-label="Show next featured movie">&rsaquo;</button>
     </div>
     <div class="hero-dots" id="heroDots" role="group" aria-label="Featured movies"></div>
+</section>
+
+<section class="section" id="series">
+    <h2>Popular Series</h2>
+    <div class="series-list" id="seriesList"></div>
+</section>
+
+<section class="section" id="movies">
+    <h2>Popular Movies</h2>
+    <div class="movies" id="movieGrid"></div>
+</section>
+
+<section class="section" id="animations">
+    <h2>Animations</h2>
+    <div class="movies" id="animationGrid"></div>
 </section>
 
 <section class="section" id="continueWatching" hidden aria-labelledby="continueWatchingHeading">
@@ -749,6 +752,9 @@ let topRatedTimer = null;
 let topRatedPaused = false;
 let heroMovies = [];
 let heroIndex = 0;
+const HERO_AUTOPLAY_INTERVAL_MS = 7000;
+let heroAutoplayTimer = null;
+let heroAutoplayPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let heroRenderRequestId = 0;
 let heroPreviewRequestId = 0;
 let heroPreviewObjectUrl = null;
@@ -2057,7 +2063,39 @@ function resetHeroTrailer() {
     }
 }
 
+function clearHeroAutoplayTimer() {
+    window.clearTimeout(heroAutoplayTimer);
+    heroAutoplayTimer = null;
+}
+
+function updateHeroAutoplayToggle() {
+    const toggle = document.getElementById("heroAutoplayToggle");
+    if (!toggle) return;
+    toggle.textContent = heroAutoplayPaused ? "Play" : "Pause";
+    toggle.setAttribute("aria-label", `${heroAutoplayPaused ? "Play" : "Pause"} featured slideshow`);
+    toggle.setAttribute("aria-pressed", String(heroAutoplayPaused));
+}
+
+function scheduleHeroAutoplay() {
+    clearHeroAutoplayTimer();
+    if (heroAutoplayPaused || heroMovies.length < 2 || document.hidden) return;
+
+    const trailer = document.getElementById("heroTrailer");
+    if (trailer && !trailer.paused && !trailer.ended) return;
+
+    heroAutoplayTimer = window.setTimeout(() => {
+        renderHeroFeatured(heroIndex + 1);
+    }, HERO_AUTOPLAY_INTERVAL_MS);
+}
+
+function setHeroAutoplayPaused(paused) {
+    heroAutoplayPaused = paused;
+    updateHeroAutoplayToggle();
+    scheduleHeroAutoplay();
+}
+
 async function renderHeroFeatured(index = heroIndex) {
+    clearHeroAutoplayTimer();
     const requestId = ++heroRenderRequestId;
     resetHeroTrailer();
     heroMovies = movies
@@ -2078,6 +2116,7 @@ async function renderHeroFeatured(index = heroIndex) {
     if (!heroMovies.length) {
         heroIndex = 0;
         controls.hidden = true;
+        updateHeroAutoplayToggle();
         metadata.hidden = true;
         previewButton.hidden = true;
         watchButton.hidden = true;
@@ -2139,11 +2178,14 @@ async function renderHeroFeatured(index = heroIndex) {
         dot.onclick = () => renderHeroFeatured(dotIndex);
         dots.appendChild(dot);
     });
+    updateHeroAutoplayToggle();
+    scheduleHeroAutoplay();
 }
 
 async function playHeroPreview() {
     const movie = heroMovies[heroIndex];
     if (!movie) return;
+    clearHeroAutoplayTimer();
     const requestId = ++heroPreviewRequestId;
     const trailer = document.getElementById("heroTrailer");
     const backdropImage = document.getElementById("heroBackdropImage");
@@ -2166,6 +2208,7 @@ async function playHeroPreview() {
         if (isHlsSource(source)) {
             status.textContent = "This stream opens in the full preview player.";
             await playMovie(movie.id, true);
+            scheduleHeroAutoplay();
             return;
         }
 
@@ -2187,6 +2230,7 @@ async function playHeroPreview() {
         if (requestId !== heroPreviewRequestId) return;
         status.textContent = error.message || "The short preview could not be played.";
         console.error("Featured movie preview could not be played:", error);
+        scheduleHeroAutoplay();
     }
 }
 
@@ -2197,6 +2241,7 @@ function stopHeroPreviewAtLimit() {
     trailer.currentTime = heroPreviewEndTime;
     document.getElementById("heroPreviewStatus").textContent =
         `Preview finished. Choose Watch Now to play ${heroMovies[heroIndex]?.title || "the movie"}.`;
+    scheduleHeroAutoplay();
 }
 
 function playFeaturedMovie() {
@@ -3471,6 +3516,13 @@ player.addEventListener("error", () => {
 
 document.getElementById("heroPrevious").addEventListener("click", () => renderHeroFeatured(heroIndex - 1));
 document.getElementById("heroNext").addEventListener("click", () => renderHeroFeatured(heroIndex + 1));
+document.getElementById("heroAutoplayToggle").addEventListener("click", () => {
+    setHeroAutoplayPaused(!heroAutoplayPaused);
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearHeroAutoplayTimer();
+    else scheduleHeroAutoplay();
+});
 document.getElementById("heroTrailer").addEventListener("timeupdate", stopHeroPreviewAtLimit);
 document.getElementById("heroTrailer").addEventListener("seeking", stopHeroPreviewAtLimit);
 document.getElementById("heroTrailer").addEventListener("pause", () => {
@@ -3484,10 +3536,12 @@ document.getElementById("heroTrailer").addEventListener("error", () => {
     if (!trailer.currentSrc) return;
     document.getElementById("heroPreviewStatus").textContent =
         "This preview could not be played here. Try Watch Now to open the full player.";
+    scheduleHeroAutoplay();
 });
 document.getElementById("heroTrailer").addEventListener("ended", () => {
     document.getElementById("heroPreviewStatus").textContent =
         `Preview finished. Choose Watch Now to play ${heroMovies[heroIndex]?.title || "the movie"}.`;
+    scheduleHeroAutoplay();
 });
 
 registerOfflineServiceWorker();
