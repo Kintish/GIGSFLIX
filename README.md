@@ -29,7 +29,11 @@ Run the updated `supabase_setup.sql` to add the `allow_offline_downloads` movie 
 
 ## My List and playback progress
 
-Viewers can save titles to **My List**, use **Surprise Me** to start a random playable movie, and continue a movie from its last saved position. Watchlist entries and playback progress are stored only in that browser on that device; they are not synced to an account or uploaded to Supabase. The player offers **Start over**, previews do not affect saved progress, and completed movies are removed from **Continue Watching**.
+Viewers can save titles to **My List**, use **Surprise Me** to start a random playable movie, and continue a movie from its last saved position. Watchlist entries and playback progress are stored only in that browser on that device; they are not synced to an account or uploaded to Supabase. The player offers **Start over**, previews do not affect saved progress, and completed movies are removed from **Continue Watching**. Quality choices appear when a title has multiple variants: HLS master playlists expose their available resolutions, while admins can add direct 360p, 480p, 720p, and 1080p MP4/WebM links when publishing. Switching variants keeps the current playback position. Rerun `supabase_setup.sql` to add the `video_qualities` field to an existing database; single-source MP4s remain one quality.
+
+## Featured carousel and browsing rows
+
+The home page presents series and animations in horizontally scrolling rows and movies in an individual-card grid, followed by the featured trailer carousel. The header search filters the catalog and displays matching results in a dedicated results section. **Continue Watching** appears below when playback progress is available. **Play 30s Preview** starts the first 30 seconds of the selected movie on demand; it is a movie preview, not a separate studio trailer. Previews are muted in the featured trailer area, stop at 30 seconds, and do not affect saved playback progress.
 
 ## Featured movie assets
 

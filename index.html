@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GIGSFLIX - Watch Movies</title>
-<meta name="theme-color" content="#e50914">
+<meta name="theme-color" content="#08101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/gigsflix-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .hero h1 { max-width: 860px; font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(56px, 7.5vw, 100px); line-height: .92; letter-spacing: 1px; margin-bottom: 20px; }
 .hero p { max-width: 620px; color: #dedee4; font-size: clamp(16px, 1.7vw, 19px); font-weight: 500; margin-bottom: 26px; }
 .hero-kicker { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; color: #ff9aa2; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
-.hero-kicker span { width: 7px; height: 7px; border-radius: 50%; background: #ff3545; box-shadow: 0 0 14px rgba(255,53,69,.9); }
+.hero-kicker > span:first-child { width: 7px; height: 7px; border-radius: 50%; background: #ff3545; box-shadow: 0 0 14px rgba(255,53,69,.9); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-actions button { min-width: 150px; }
 .hero-secondary { background: rgba(15,15,20,.62); color: #fff; border: 1px solid rgba(255,255,255,.24); backdrop-filter: blur(10px); }
@@ -155,6 +155,11 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .video-display-controls button:hover { background: #e50914; }
 .video-quality-control { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.35); border-radius: 5px; background: rgba(20,20,20,.88); color: white; font-size: 12px; }
 .video-display-controls .video-quality-control select { width: auto; min-height: 36px; margin: 0; padding: 6px; border: 1px solid #555; border-radius: 4px; background: #292929; color: white; font-size: 12px; }
+.quality-source-settings { margin: 0 0 14px; padding: 12px; border: 1px solid #444; border-radius: 8px; background: rgba(255,255,255,.025); }
+.quality-source-settings summary { color: #d3fff8; cursor: pointer; font-weight: 700; }
+.quality-source-settings p { margin: 8px 0 12px; color: #aaa; font-size: 12px; }
+.quality-source-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.quality-source-grid label { min-width: 0; }
 #videoStage:fullscreen, #videoStage:-webkit-full-screen { width: 100vw; height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto; }
 #videoStage:fullscreen #player, #videoStage:-webkit-full-screen #player { width: 100%; height: 100%; max-height: none; }
 #playerError { display: none; color: #ff7777; margin-top: 12px; }
@@ -293,8 +298,134 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     .top-rated-info .eyebrow { font-size: 16px; }
     .video-modal-content { max-width: min(92vw, 2200px); }
 }
+#featuredTrailer.hero { height: min(560px, 58svh); min-height: 400px; padding: 42px clamp(24px, 6vw, 104px) 66px; justify-content: flex-end; }
+#featuredTrailer.hero::before { display: none; }
+#featuredTrailer.hero::after { background: linear-gradient(90deg, rgba(5,6,9,.88) 0%, rgba(5,6,9,.56) 42%, rgba(5,6,9,.12) 100%), linear-gradient(0deg, #08080b 0%, rgba(8,8,11,.12) 45%, rgba(8,8,11,.16) 100%); }
+.hero-backdrop { position: absolute; z-index: 0 !important; inset: 0; overflow: hidden; background: #101015 url("assets/cinematic-city.svg") center / cover no-repeat; }
+.hero-backdrop img, .hero-backdrop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 34%; }
+.hero-backdrop img { opacity: .58; filter: saturate(.8); }
+.hero-backdrop video { display: none; }
+.hero-backdrop video.is-playing { display: block; }
+.hero-content { z-index: 2 !important; width: min(100%, 760px); }
+#featuredTrailer .hero-kicker { color: #ffb1b8; }
+#featuredTrailer h1 { margin-bottom: 16px; font-size: clamp(48px, 7vw, 92px); }
+#featuredTrailer .hero-metadata { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 14px; }
+#featuredTrailer .hero-metadata span { padding: 4px 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background: rgba(255,255,255,.12); color: #f4f4f6; font-size: 13px; font-weight: 700; }
+#featuredTrailer .hero-description { max-width: 610px; margin: 0 0 22px; color: #dedee4; font-size: clamp(14px, 1.4vw, 17px); }
+#featuredTrailer .hero-actions { align-items: center; }
+#featuredTrailer .hero-actions button { min-width: 150px; }
+.hero-carousel-controls { position: absolute; z-index: 3; right: clamp(20px, 4vw, 68px); bottom: 58px; display: flex; align-items: center; gap: 12px; }
+.hero-carousel-controls button { display: grid; width: 48px; min-width: 48px; height: 48px; min-height: 48px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; background: rgba(10,10,14,.58); color: white; font-size: 29px; line-height: 1; backdrop-filter: blur(8px); }
+.hero-carousel-controls button:hover { background: rgba(229,9,20,.85); }
+.hero-dots { position: absolute; z-index: 3; left: clamp(24px, 6vw, 104px); bottom: 31px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; max-width: 42%; }
+.hero-dots button { width: 10px; min-width: 10px; height: 10px; min-height: 10px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.44); }
+.hero-dots button[aria-pressed="true"] { width: 28px; border-radius: 99px; background: #fff; }
+.hero-preview-status { min-height: 1.4em; margin: 10px 0 0 !important; color: #ffd1d5 !important; font-size: 12px !important; }
+.hero-carousel-controls[hidden], .hero-dots[hidden], .hero-metadata[hidden], #heroPreviewButton[hidden], #heroWatchButton[hidden] { display: none; }
+.section { max-width: 2000px; padding-inline: clamp(18px, 3.5vw, 62px); }
+.section h2 { margin-bottom: 22px; }
+.movies:not(#searchResults) { display: flex; gap: clamp(12px, 1.4vw, 20px); overflow-x: auto; overflow-y: hidden; padding: 2px 2px 18px; scroll-snap-type: x mandatory; scrollbar-color: #494950 transparent; scrollbar-width: thin; }
+.movies:not(#searchResults) > .movie { flex: 0 0 clamp(148px, 15vw, 205px); scroll-snap-align: start; }
+.movies#searchResults { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px; }
+@media(max-width:600px) {
+    #featuredTrailer.hero { height: min(500px, 58svh); min-height: 410px; padding: 42px 20px 82px; }
+    #featuredTrailer.hero::after { background: linear-gradient(90deg, rgba(5,6,9,.72), rgba(5,6,9,.2)), linear-gradient(0deg, #08080b 0%, rgba(8,8,11,.16) 65%); }
+    #featuredTrailer h1 { font-size: clamp(44px, 13vw, 64px); }
+    #featuredTrailer .hero-description { max-width: 95%; }
+    .hero-carousel-controls { right: 18px; bottom: 44px; gap: 8px; }
+    .hero-carousel-controls button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; }
+    .hero-dots { left: 20px; bottom: 18px; max-width: calc(100% - 40px); }
+    .movies:not(#searchResults) { gap: 12px; }
+    .movies:not(#searchResults) > .movie { flex-basis: clamp(142px, 43vw, 180px); }
+    .movies#searchResults { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+.movies:not(#searchResults) > .movie { flex-basis: clamp(148px, 15vw, 205px); }
+.movie { display: block; min-height: 0; }
+.movie > img { width: 100%; height: auto; min-height: 0; aspect-ratio: 2 / 3; object-fit: cover; }
+.movie-info { min-width: 0; padding: 14px; }
+.movies#searchResults { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+@media(max-width:600px) {
+    .movies:not(#searchResults) > .movie { flex-basis: clamp(142px, 43vw, 180px); }
+    .movie > img { height: auto; aspect-ratio: 2 / 3; }
+    .movie-info { padding: 10px; }
+    .movies#searchResults { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media(prefers-reduced-motion:reduce) {
     html { scroll-behavior: auto; }
+    #featuredTrailer.hero::before { animation: none; }
+}
+:root { color-scheme: dark; --gigs-aqua: #73ead8; --gigs-violet: #9a8cff; --gigs-midnight: #08101a; }
+body { background: var(--gigs-midnight); }
+body::before { background: radial-gradient(ellipse at 78% 12%, rgba(80,125,255,.2), transparent 36%), url("assets/cinematic-city.svg") center 58% / cover no-repeat; }
+body::after { background: linear-gradient(180deg, rgba(5,9,18,.54), rgba(5,9,18,.84) 58%, var(--gigs-midnight) 100%); }
+header { justify-content: flex-start; gap: clamp(18px, 3vw, 48px); background: linear-gradient(180deg, rgba(8,16,26,.98), rgba(8,16,26,.78)); border-bottom-color: rgba(115,234,216,.14); box-shadow: 0 12px 36px rgba(0,0,0,.32); }
+.header-search { flex: 0 1 clamp(190px, 22vw, 310px); min-width: 190px; }
+header .search { width: 100%; max-width: none; min-height: 42px; margin: 0; padding: 10px 15px; border-radius: 999px; font-size: 14px; }
+.logo-mark { filter: hue-rotate(145deg) saturate(1.12) drop-shadow(0 7px 16px rgba(115,234,216,.28)); }
+.logo-accent { color: var(--gigs-aqua); text-shadow: 0 0 18px rgba(115,234,216,.32); }
+nav { margin-left: auto; gap: clamp(5px, .8vw, 14px); padding: 0; border: 0; border-radius: 0; background: transparent; }
+nav a { padding-inline: 8px; color: #d3deea; }
+nav a:hover { background: transparent; color: var(--gigs-aqua); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline-color: rgba(115,234,216,.9); }
+.red { background: linear-gradient(125deg, #73ead8, #8ea1ff); color: #07121c; box-shadow: 0 8px 24px rgba(87,188,225,.2); }
+.red:hover { background: linear-gradient(125deg, #a0f4e8, #b2b1ff); box-shadow: 0 10px 28px rgba(115,234,216,.28); }
+#featuredTrailer.hero::after { background: linear-gradient(90deg, rgba(5,9,18,.93) 0%, rgba(5,9,18,.68) 43%, rgba(5,9,18,.14) 100%), radial-gradient(ellipse at 78% 38%, rgba(94,187,255,.2), transparent 42%), linear-gradient(0deg, var(--gigs-midnight) 0%, rgba(8,16,26,.08) 43%, rgba(8,16,26,.14) 100%); }
+#featuredTrailer.hero { height: min(640px, 68svh); }
+#featuredTrailer .hero-kicker { color: var(--gigs-aqua); }
+#featuredTrailer .hero-kicker > span:first-child { background: var(--gigs-aqua); box-shadow: 0 0 14px rgba(115,234,216,.8); }
+.hero-dots button[aria-pressed="true"] { background: var(--gigs-aqua); }
+.hero-carousel-controls button:hover { background: linear-gradient(125deg, #73ead8, #8ea1ff); color: #07121c; }
+.hero-secondary { background: rgba(12,21,34,.72); border-color: rgba(196,214,238,.28); }
+.hero-secondary:hover { background: rgba(115,234,216,.13); border-color: rgba(115,234,216,.6); }
+.section h2::after { background: linear-gradient(90deg, var(--gigs-aqua), var(--gigs-violet)); box-shadow: 0 2px 14px rgba(115,234,216,.24); }
+.movies:not(#searchResults) { scrollbar-color: rgba(115,234,216,.46) transparent; }
+.movie { background: linear-gradient(155deg, rgba(20,31,48,.96), rgba(10,17,29,.98)); border-color: rgba(171,195,225,.11); }
+.movie:hover { border-color: rgba(115,234,216,.45); box-shadow: 0 18px 38px rgba(5,10,20,.52), 0 0 22px rgba(89,167,210,.08); }
+.movie::before { background: linear-gradient(112deg, transparent 18%, rgba(115,234,216,.08) 43%, transparent 64%); }
+.watchlist-button { background: linear-gradient(135deg, rgba(29,43,59,.96), rgba(23,31,52,.96)); color: #d3fff8; border-color: rgba(115,234,216,.16); }
+.watchlist-button:hover { background: linear-gradient(135deg, rgba(27,66,72,.96), rgba(41,43,76,.96)); border-color: rgba(115,234,216,.52); }
+.watchlist-button[aria-pressed="true"] { color: var(--gigs-aqua); border-color: rgba(115,234,216,.48); }
+.preview-button, .offline-download-button { background: rgba(25,38,53,.96); border-color: rgba(171,195,225,.2); }
+.preview-button:hover, .offline-download-button:hover { background: rgba(43,64,78,.96); border-color: rgba(115,234,216,.48); }
+.series-group { background: linear-gradient(145deg, rgba(19,31,47,.97), rgba(10,17,29,.97)); border-color: rgba(171,195,225,.1); }
+.series-list { flex-direction: row; gap: clamp(12px, 1.4vw, 20px); overflow-x: auto; overflow-y: hidden; padding: 2px 2px 18px; scroll-snap-type: x mandatory; scrollbar-color: rgba(115,234,216,.46) transparent; scrollbar-width: thin; }
+.series-group { flex: 0 0 clamp(160px, 14vw, 205px); padding: 0; overflow: hidden; scroll-snap-align: start; }
+.series-heading { display: block; margin-bottom: 0; }
+.series-heading img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }
+.series-heading h3 { padding: 8px 10px; font-size: 14px; }
+.series-group .season-group { margin: 0 8px 8px; }
+.season-group summary::after { color: var(--gigs-aqua); }
+.top-rated-slideshow { border-color: rgba(171,195,225,.12); background: rgba(14,23,37,.96); }
+.top-rated-slide { background: linear-gradient(110deg, #17253a, #0b1422); }
+.top-rated-info .eyebrow { color: var(--gigs-aqua); }
+.top-rated-controls button:hover { background: linear-gradient(125deg, #73ead8, #8ea1ff); color: #07121c; }
+.search { background: rgba(16,27,42,.94); border-color: rgba(171,195,225,.16); }
+.search:focus { background: #101b2a; border-color: rgba(115,234,216,.65); box-shadow: 0 0 0 4px rgba(115,234,216,.12); }
+footer { background: linear-gradient(180deg, rgba(13,23,37,.96), #08101a); border-top-color: rgba(115,234,216,.12); }
+footer h2, footer a { color: var(--gigs-aqua) !important; }
+#welcomeIntro { background: radial-gradient(ellipse at 50% 45%, rgba(39,93,105,.38), rgba(8,16,26,.97) 68%), var(--gigs-midnight); }
+.welcome-play { filter: hue-rotate(145deg) saturate(1.12) drop-shadow(0 16px 32px rgba(115,234,216,.34)); }
+.welcome-name span { color: var(--gigs-aqua); text-shadow: 0 0 28px rgba(115,234,216,.42); }
+.welcome-line { background: linear-gradient(90deg, #5787ff, var(--gigs-aqua), #9a8cff); box-shadow: 0 0 22px rgba(115,234,216,.42); }
+@media(max-width:600px) {
+    #featuredTrailer.hero { height: min(500px, 58svh); }
+    #featuredTrailer.hero::after { background: linear-gradient(90deg, rgba(5,9,18,.78), rgba(5,9,18,.23)), radial-gradient(ellipse at 78% 38%, rgba(94,187,255,.16), transparent 42%), linear-gradient(0deg, var(--gigs-midnight) 0%, rgba(8,16,26,.12) 65%); }
+    header { gap: 8px; }
+    .header-search { flex: 1 1 100%; }
+    nav { margin-left: 0; }
+    .series-group { flex-basis: clamp(150px, 43vw, 180px); }
+}
+@media(max-width:1180px) {
+    header { flex-wrap: wrap; row-gap: 8px; }
+    nav { width: 100%; justify-content: flex-start; overflow-x: auto; }
+}
+#movieGrid.movies { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: clamp(12px, 1.4vw, 20px); overflow: visible; padding: 2px 2px 10px; scroll-snap-type: none; }
+@media(max-width:600px) {
+    #movieGrid.movies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .quality-source-grid { grid-template-columns: 1fr; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .movie, .movie::before, .movie img, button, .search { transition: none; }
 }
 </style>
 </head>
@@ -310,14 +441,17 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     </div>
 </div>
 <div class="movie-backdrop" id="movieBackdrop" aria-hidden="true"></div>
-<header>
+<header id="home">
     <div class="logo" aria-label="GIGSFLIX">
         <span class="logo-mark" aria-hidden="true"><img src="assets/gigsflix-icon.svg" alt=""></span>
         <span class="logo-wordmark"><span>GIGS</span><span class="logo-accent">FLIX</span></span>
     </div>
+    <label class="header-search" for="search">
+        <input class="search" id="search" type="search" aria-label="Search movies, series, and animations" placeholder="Search movies, series, and animations..." oninput="renderMovies()">
+    </label>
     <nav>
         <a href="#home">Home</a>
-        <a href="#catalogSearch">Search</a>
+        <a href="#search" onclick="document.getElementById('search').focus()">Search</a>
         <a href="#movies" onclick="clearCatalogSearch()">Movies</a>
         <a href="#watchlist" onclick="clearCatalogSearch()">My List<span class="watchlist-count" id="watchlistCount" hidden>0</span></a>
         <a href="#series" onclick="clearCatalogSearch()">Series</a>
@@ -334,32 +468,45 @@ document.addEventListener("click", event => {
 });
 </script>
 
-<section class="hero" id="home">
-    <div class="hero-kicker"><span aria-hidden="true"></span>Your cinema, your way</div>
-    <h1>Unlimited Entertainment.</h1>
-    <p>Discover movies. Enjoy your favourite entertainment.</p>
-    <div class="hero-actions">
-        <button class="red" type="button" onclick="document.getElementById('movies').scrollIntoView()">Explore Movies</button>
-        <button class="hero-secondary" type="button" onclick="playRandomMovie()">Surprise Me</button>
-    </div>
-    <p class="hero-status" id="heroStatus" role="status" aria-live="polite"></p>
+<section class="section" id="series">
+    <h2>Popular Series</h2>
+    <div class="series-list" id="seriesList"></div>
 </section>
 
-<section class="section" id="catalogSearch">
-    <h2>Search the catalog</h2>
-    <input class="search" id="search" type="text" placeholder="Search all movies, series, and animations..." oninput="renderMovies()">
-    <div id="searchResultsSection" hidden>
-        <p class="search-result-summary" id="searchResultSummary" aria-live="polite"></p>
-        <div class="movies" id="searchResults"></div>
-    </div>
+<section class="section" id="movies">
+    <h2>Popular Movies</h2>
+    <div class="movies" id="movieGrid"></div>
 </section>
 
-<section class="section" id="topRated">
-    <h2>Top Rated Movies</h2>
-    <div class="top-rated-slideshow" id="topRatedSlideshow" aria-live="polite">
-        <div class="top-rated-empty">Loading community ratings…</div>
+<section class="section" id="animations">
+    <h2>Animations</h2>
+    <div class="movies" id="animationGrid"></div>
+</section>
+
+<section class="hero" id="featuredTrailer">
+    <div class="hero-backdrop" aria-hidden="true">
+        <img id="heroBackdropImage" src="assets/cinematic-city.svg" alt="">
+        <video id="heroTrailer" muted playsinline preload="none" aria-label="Short movie preview"></video>
     </div>
-    <div class="top-rated-controls" id="topRatedControls"></div>
+    <div class="hero-content">
+        <div class="hero-kicker"><span aria-hidden="true"></span><span id="heroKicker">Featured on GIGSFLIX</span></div>
+        <h1 id="heroTitle">Unlimited Entertainment.</h1>
+        <div class="hero-metadata" id="heroMetadata" hidden></div>
+        <p class="hero-description" id="heroDescription">Discover movies. Enjoy your favourite entertainment.</p>
+        <div class="hero-actions">
+            <button class="red" id="heroPreviewButton" type="button" onclick="playHeroPreview()" hidden>Play 30s Preview</button>
+            <button class="hero-secondary" id="heroWatchButton" type="button" onclick="playFeaturedMovie()" hidden>Watch Now</button>
+            <button class="hero-secondary" type="button" onclick="document.getElementById('movies').scrollIntoView()">Explore Movies</button>
+            <button class="hero-secondary" type="button" onclick="playRandomMovie()">Surprise Me</button>
+        </div>
+        <p class="hero-preview-status" id="heroPreviewStatus" role="status" aria-live="polite"></p>
+        <p class="hero-status" id="heroStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="hero-carousel-controls" id="heroCarouselControls" hidden>
+        <button type="button" id="heroPrevious" aria-label="Show previous featured movie">&lsaquo;</button>
+        <button type="button" id="heroNext" aria-label="Show next featured movie">&rsaquo;</button>
+    </div>
+    <div class="hero-dots" id="heroDots" role="group" aria-label="Featured movies"></div>
 </section>
 
 <section class="section" id="continueWatching" hidden aria-labelledby="continueWatchingHeading">
@@ -373,19 +520,20 @@ document.addEventListener("click", event => {
     <div class="movies" id="watchlistGrid"></div>
 </section>
 
-<section class="section" id="movies">
-    <h2>Movies</h2>
-    <div class="movies" id="movieGrid"></div>
+<section class="section" id="topRated">
+    <h2>Top Rated Movies</h2>
+    <div class="top-rated-slideshow" id="topRatedSlideshow" aria-live="polite">
+        <div class="top-rated-empty">Loading community ratings…</div>
+    </div>
+    <div class="top-rated-controls" id="topRatedControls"></div>
 </section>
 
-<section class="section" id="series">
-    <h2>TV Series</h2>
-    <div class="series-list" id="seriesList"></div>
-</section>
-
-<section class="section" id="animations">
-    <h2>Animations</h2>
-    <div class="movies" id="animationGrid"></div>
+<section class="section" id="catalogSearch" hidden>
+    <h2>Search results</h2>
+    <div id="searchResultsSection" hidden>
+        <p class="search-result-summary" id="searchResultSummary" aria-live="polite"></p>
+        <div class="movies" id="searchResults"></div>
+    </div>
 </section>
 
 <section class="section" id="offlineDownloads">
@@ -469,7 +617,25 @@ document.addEventListener("click", event => {
             <input type="file" id="movieVideo" accept="video/*">
             <label for="movieVideoUrl">Movie video link (MP4 or HLS master playlist)</label>
             <input type="url" id="movieVideoUrl" placeholder="https://example.com/movie.m3u8">
-            <p style="color:#aaa;font-size:12px;margin:-6px 0 14px">For viewer-selectable quality, provide an HLS master playlist (.m3u8) with multiple resolutions. A single MP4 has one quality.</p>
+            <p style="color:#aaa;font-size:12px;margin:-6px 0 14px">A single MP4/WebM has one quality. Use an HLS master playlist or add alternate-resolution files below to enable the player quality menu.</p>
+            <details class="quality-source-settings">
+                <summary>Add selectable MP4/WebM quality links</summary>
+                <p>Enter direct video URLs for any resolutions you have. Viewers can switch between the supplied files in the player. HLS master playlists provide their own quality options.</p>
+                <div class="quality-source-grid">
+                    <label for="movieVideoQuality360">360p video link (optional)
+                        <input type="url" id="movieVideoQuality360" placeholder="https://example.com/movie-360.mp4">
+                    </label>
+                    <label for="movieVideoQuality480">480p video link (optional)
+                        <input type="url" id="movieVideoQuality480" placeholder="https://example.com/movie-480.mp4">
+                    </label>
+                    <label for="movieVideoQuality720">720p video link (optional)
+                        <input type="url" id="movieVideoQuality720" placeholder="https://example.com/movie-720.mp4">
+                    </label>
+                    <label for="movieVideoQuality1080">1080p video link (optional)
+                        <input type="url" id="movieVideoQuality1080" placeholder="https://example.com/movie-1080.mp4">
+                    </label>
+                </div>
+            </details>
             <label for="posterMaxHeight">Poster image max height</label>
             <select id="posterMaxHeight" required>
                 <option value="1080">1080 pixels</option>
@@ -574,6 +740,13 @@ let topRatedMovies = [];
 let topRatedIndex = 0;
 let topRatedTimer = null;
 let topRatedPaused = false;
+let heroMovies = [];
+let heroIndex = 0;
+let heroRenderRequestId = 0;
+let heroPreviewRequestId = 0;
+let heroPreviewObjectUrl = null;
+let heroPosterObjectUrl = null;
+let heroPreviewEndTime = null;
 let movieBackdropSources = [];
 let movieBackdropIndex = 0;
 let movieBackdropTimer = null;
@@ -1147,6 +1320,7 @@ async function loadPublicMovies() {
         allowOfflineDownloads: movie.allow_offline_downloads === true,
         poster: movie.poster_url,
         video: movie.video_url,
+        videoQualities: normalizeVideoQualities(movie.video_qualities),
         posterBlob: false,
         videoBlob: false,
         posterPath: movie.poster_path,
@@ -1170,7 +1344,7 @@ async function loadPublicMovies() {
     }
 }
 
-async function publishMovie(movie, posterFile, videoFile, videoUrl) {
+async function publishMovie(movie, posterFile, videoFile, videoUrl, videoQualities) {
     if (!gigsSupabase) throw new Error("The Supabase library could not be loaded.");
 
     const folder = `${Date.now()}-${crypto.randomUUID().replaceAll("-", "")}`;
@@ -1214,6 +1388,7 @@ async function publishMovie(movie, posterFile, videoFile, videoUrl) {
         allow_ratings: movie.allowRatings,
         poster_url: posterUrl,
         video_url: publicVideoUrl,
+        video_qualities: normalizeVideoQualities(videoQualities),
         poster_path: posterPath,
         video_path: videoPath
     };
@@ -1223,7 +1398,7 @@ async function publishMovie(movie, posterFile, videoFile, videoUrl) {
     const { error: insertError } = await gigsSupabase.from("movies").insert(movieRow);
     if (insertError) throw insertError;
 
-    return { poster: posterUrl, video: publicVideoUrl, posterPath, videoPath };
+    return { poster: posterUrl, video: publicVideoUrl, videoQualities: normalizeVideoQualities(videoQualities), posterPath, videoPath };
 }
 
 async function unpublishMovie(movie) {
@@ -1635,10 +1810,16 @@ async function addMovie(event) {
     const posterFile = document.getElementById("moviePoster").files[0];
     const videoFile = document.getElementById("movieVideo").files[0];
     const videoUrl = document.getElementById("movieVideoUrl").value.trim();
+    const videoQualities = [360, 480, 720, 1080]
+        .map(height => ({
+            height,
+            url: document.getElementById(`movieVideoQuality${height}`).value.trim()
+        }))
+        .filter(quality => quality.url);
     const genre = document.getElementById("movieGenre").value;
 
     if (!title || (!videoFile && !videoUrl)) {
-        alert("Please provide a movie video file or MP4 link.");
+        alert("Please provide a movie video file or video link.");
         return;
     }
 
@@ -1662,7 +1843,17 @@ async function addMovie(event) {
             const parsedUrl = new URL(videoUrl);
             if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error();
         } catch {
-            alert("Please enter a valid http or https MP4 link.");
+            alert("Please enter a valid http or https movie video link.");
+            return;
+        }
+    }
+
+    for (const quality of videoQualities) {
+        try {
+            const parsedUrl = new URL(quality.url);
+            if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error();
+        } catch {
+            alert(`Please enter a valid http or https ${quality.height}p video link.`);
             return;
         }
     }
@@ -1685,6 +1876,7 @@ async function addMovie(event) {
             description,
             poster: null,
             video: null,
+            videoQualities,
             posterBlob: false,
             videoBlob: false,
             genre,
@@ -1693,7 +1885,7 @@ async function addMovie(event) {
         };
 
         submitButton.textContent = "UPLOADING MOVIE...";
-        const publicMedia = await publishMovie(movie, resizedPoster, videoFile, videoUrl);
+        const publicMedia = await publishMovie(movie, resizedPoster, videoFile, videoUrl, videoQualities);
         Object.assign(movie, publicMedia);
         movie.posterBlob = false;
         movie.videoBlob = false;
@@ -1839,6 +2031,169 @@ async function getPosterSource(movie) {
         return posterFile ? URL.createObjectURL(posterFile) : "";
     }
     return movie.poster || "";
+}
+
+function resetHeroTrailer() {
+    heroPreviewRequestId++;
+    heroPreviewEndTime = null;
+    const trailer = document.getElementById("heroTrailer");
+    trailer.classList.remove("is-playing");
+    trailer.pause();
+    trailer.controls = false;
+    trailer.removeAttribute("src");
+    trailer.load();
+    document.getElementById("heroBackdropImage").style.visibility = "";
+    if (heroPreviewObjectUrl) {
+        URL.revokeObjectURL(heroPreviewObjectUrl);
+        heroPreviewObjectUrl = null;
+    }
+}
+
+async function renderHeroFeatured(index = heroIndex) {
+    const requestId = ++heroRenderRequestId;
+    resetHeroTrailer();
+    heroMovies = movies
+        .filter(movie => !getSeriesEpisode(movie) && (movie.video || movie.videoBlob))
+        .slice(0, 8);
+    const title = document.getElementById("heroTitle");
+    const description = document.getElementById("heroDescription");
+    const metadata = document.getElementById("heroMetadata");
+    const previewButton = document.getElementById("heroPreviewButton");
+    const watchButton = document.getElementById("heroWatchButton");
+    const controls = document.getElementById("heroCarouselControls");
+    const dots = document.getElementById("heroDots");
+    const previewStatus = document.getElementById("heroPreviewStatus");
+    const backdropImage = document.getElementById("heroBackdropImage");
+    previewStatus.textContent = "";
+    dots.replaceChildren();
+
+    if (!heroMovies.length) {
+        heroIndex = 0;
+        controls.hidden = true;
+        metadata.hidden = true;
+        previewButton.hidden = true;
+        watchButton.hidden = true;
+        title.textContent = "Unlimited Entertainment.";
+        description.textContent = "Discover movies. Enjoy your favourite entertainment.";
+        if (heroPosterObjectUrl) {
+            URL.revokeObjectURL(heroPosterObjectUrl);
+            heroPosterObjectUrl = null;
+        }
+        backdropImage.removeAttribute("src");
+        backdropImage.style.display = "none";
+        return;
+    }
+
+    heroIndex = ((index % heroMovies.length) + heroMovies.length) % heroMovies.length;
+    const movie = heroMovies[heroIndex];
+    title.textContent = movie.title || "Featured movie";
+    description.textContent = movie.description || `${movie.genre || "Movie"} · Available to watch on GIGSFLIX.`;
+    metadata.replaceChildren();
+    const year = movie.year || (movie.title || "").match(/\b(?:19|20)\d{2}\b/)?.[0];
+    [year, movie.genre || "Movie"].filter(Boolean).forEach(value => {
+        const tag = document.createElement("span");
+        tag.textContent = value;
+        metadata.appendChild(tag);
+    });
+    metadata.hidden = false;
+    previewButton.hidden = false;
+    watchButton.hidden = false;
+    controls.hidden = heroMovies.length < 2;
+    backdropImage.style.display = "";
+    backdropImage.style.visibility = "";
+
+    let posterSource = "";
+    try {
+        posterSource = await getPosterSource(movie);
+    } catch (error) {
+        if (requestId !== heroRenderRequestId) return;
+        console.error("Featured movie artwork could not be loaded:", error);
+        previewStatus.textContent = "Featured artwork could not be loaded.";
+    }
+    if (requestId !== heroRenderRequestId) {
+        if (posterSource.startsWith("blob:")) URL.revokeObjectURL(posterSource);
+        return;
+    }
+    if (heroPosterObjectUrl) URL.revokeObjectURL(heroPosterObjectUrl);
+    heroPosterObjectUrl = posterSource.startsWith("blob:") ? posterSource : null;
+    if (posterSource) {
+        backdropImage.src = posterSource;
+    } else {
+        backdropImage.src = "assets/cinematic-city.svg";
+    }
+
+    dots.hidden = heroMovies.length < 2;
+    heroMovies.forEach((featuredMovie, dotIndex) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Show ${featuredMovie.title || "featured movie"}`);
+        dot.setAttribute("aria-pressed", String(dotIndex === heroIndex));
+        dot.onclick = () => renderHeroFeatured(dotIndex);
+        dots.appendChild(dot);
+    });
+}
+
+async function playHeroPreview() {
+    const movie = heroMovies[heroIndex];
+    if (!movie) return;
+    const requestId = ++heroPreviewRequestId;
+    const trailer = document.getElementById("heroTrailer");
+    const backdropImage = document.getElementById("heroBackdropImage");
+    const status = document.getElementById("heroPreviewStatus");
+    status.textContent = `Loading a ${PREVIEW_DURATION_SECONDS}-second preview of ${movie.title}…`;
+
+    try {
+        let source = movie.video;
+        if (movie.videoBlob) {
+            const videoFile = await getMedia(movie.id, "video");
+            if (!videoFile) throw new Error("The stored preview video could not be found.");
+            source = URL.createObjectURL(videoFile);
+            if (requestId !== heroPreviewRequestId) {
+                URL.revokeObjectURL(source);
+                return;
+            }
+            heroPreviewObjectUrl = source;
+        }
+        if (!source) throw new Error("No preview video is available for this title.");
+        if (isHlsSource(source)) {
+            status.textContent = "This stream opens in the full preview player.";
+            await playMovie(movie.id, true);
+            return;
+        }
+
+        trailer.pause();
+        trailer.removeAttribute("src");
+        trailer.load();
+        trailer.src = source;
+        trailer.poster = backdropImage.currentSrc || backdropImage.src;
+        trailer.currentTime = 0;
+        trailer.controls = true;
+        trailer.classList.add("is-playing");
+        backdropImage.style.visibility = "hidden";
+        heroPreviewEndTime = PREVIEW_DURATION_SECONDS;
+        await trailer.play();
+        if (requestId === heroPreviewRequestId) {
+            status.textContent = `Playing a ${PREVIEW_DURATION_SECONDS}-second preview of ${movie.title}.`;
+        }
+    } catch (error) {
+        if (requestId !== heroPreviewRequestId) return;
+        status.textContent = error.message || "The short preview could not be played.";
+        console.error("Featured movie preview could not be played:", error);
+    }
+}
+
+function stopHeroPreviewAtLimit() {
+    const trailer = document.getElementById("heroTrailer");
+    if (heroPreviewEndTime === null || trailer.currentTime < heroPreviewEndTime) return;
+    trailer.pause();
+    trailer.currentTime = heroPreviewEndTime;
+    document.getElementById("heroPreviewStatus").textContent =
+        `Preview finished. Choose Watch Now to play ${heroMovies[heroIndex]?.title || "the movie"}.`;
+}
+
+function playFeaturedMovie() {
+    const movie = heroMovies[heroIndex];
+    if (movie) playMovie(movie.id);
 }
 
 function renderMovieBackdrop(posterSource) {
@@ -2237,13 +2592,15 @@ function clearCatalogSearch() {
 
 async function renderMovies() {
     const search = document.getElementById("search").value.trim().toLowerCase();
+    const catalogSearchSection = document.getElementById("catalogSearch");
     const searchResultsSection = document.getElementById("searchResultsSection");
     const searchResults = document.getElementById("searchResults");
-    const catalogSections = ["topRated", "continueWatching", "watchlist", "movies", "series", "animations"]
+    const catalogSections = ["featuredTrailer", "topRated", "continueWatching", "watchlist", "movies", "series", "animations"]
         .map(id => document.getElementById(id));
 
     if (search) {
         catalogSections.forEach(section => { section.hidden = true; });
+        catalogSearchSection.hidden = false;
         searchResultsSection.hidden = false;
         searchResults.innerHTML = "";
         const filtered = movies.filter(movie => matchesSearch(movie, search));
@@ -2269,6 +2626,7 @@ async function renderMovies() {
         return;
     }
 
+    catalogSearchSection.hidden = true;
     searchResultsSection.hidden = true;
     catalogSections.forEach(section => { section.hidden = false; });
 
@@ -2460,6 +2818,7 @@ async function updateOfflinePermission(movie, checkbox) {
         movie.allowOfflineDownloads = checkbox.checked;
         saveMovies();
         await renderMovies();
+        await renderHeroFeatured();
         startMovieBackdropSlideshow();
         await renderTopRatedSlideshow();
         renderAdminMovies();
@@ -2483,6 +2842,7 @@ async function deleteMovie(id) {
             movies = movies.filter(movie => String(movie.id) !== String(id));
             saveMovies();
             await renderMovies();
+            await renderHeroFeatured();
             startMovieBackdropSlideshow();
             await renderTopRatedSlideshow();
             renderAdminMovies();
@@ -2495,6 +2855,25 @@ async function deleteMovie(id) {
 
 function isHlsSource(source) {
     return /\.m3u8(?:[?#]|$)/i.test(source);
+}
+
+function normalizeVideoQualities(qualities) {
+    if (!Array.isArray(qualities)) return [];
+
+    const seenHeights = new Set();
+    return qualities.reduce((normalized, quality) => {
+        const height = Number(quality && quality.height);
+        const url = typeof (quality && quality.url) === "string" ? quality.url.trim() : "";
+        if (!Number.isInteger(height) || height <= 0 || !url || seenHeights.has(height)) return normalized;
+        try {
+            if (!["http:", "https:"].includes(new URL(url).protocol)) return normalized;
+        } catch {
+            return normalized;
+        }
+        seenHeights.add(height);
+        normalized.push({ height, url });
+        return normalized;
+    }, []);
 }
 
 function hideVideoQualityControl() {
@@ -2701,6 +3080,53 @@ function renderVideoQualityOptions(hlsInstance) {
     document.getElementById("playerStatus").style.display = "none";
 }
 
+function renderFileVideoQualityOptions(movie, defaultSource, requestId, playerError) {
+    const control = document.getElementById("videoQualityControl");
+    const select = document.getElementById("videoQualitySelect");
+    const qualities = normalizeVideoQualities(movie.videoQualities)
+        .filter(quality => quality.url !== defaultSource)
+        .sort((a, b) => b.height - a.height);
+    if (!qualities.length) return;
+
+    const options = [{ value: "default", label: "Default", source: defaultSource }];
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "default";
+    defaultOption.textContent = "Default";
+    select.replaceChildren(defaultOption);
+
+    qualities.forEach((quality, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = `${quality.height}p`;
+        select.appendChild(option);
+        options.push({ value: option.value, label: option.textContent, source: quality.url });
+    });
+
+    select.value = "default";
+    select.onchange = () => {
+        const selected = options.find(option => option.value === select.value);
+        if (!selected || requestId !== playerRequestId) return;
+
+        const currentTime = Number.isFinite(player.currentTime) ? player.currentTime : 0;
+        const wasPlaying = !player.paused && !player.ended;
+        player.pause();
+        playerError.style.display = "none";
+        showPlayerStatus(`Switching to ${selected.label}…`);
+        player.addEventListener("loadedmetadata", () => {
+            if (requestId !== playerRequestId || select.value !== selected.value) return;
+            if (currentTime > 0 && Number.isFinite(player.duration) && player.duration > 0) {
+                player.currentTime = Math.min(currentTime, Math.max(0, player.duration - 0.1));
+            }
+            document.getElementById("playerStatus").style.display = "none";
+            if (wasPlaying) startPlayerPlayback(playerError, requestId);
+        }, { once: true });
+        player.src = selected.source;
+        player.load();
+    };
+
+    control.style.display = "flex";
+}
+
 async function playAdaptiveStream(source, requestId, playerError) {
     let HlsConstructor;
     try {
@@ -2747,13 +3173,16 @@ async function playAdaptiveStream(source, requestId, playerError) {
     instance.attachMedia(player);
 }
 
-async function loadPlayerSource(source, requestId, playerError) {
+async function loadPlayerSource(source, requestId, playerError, movie, allowQualitySelection) {
     if (isHlsSource(source)) {
         showPlayerStatus("Loading available video qualities…");
         await playAdaptiveStream(source, requestId, playerError);
         return;
     }
 
+    if (allowQualitySelection) {
+        renderFileVideoQualityOptions(movie, source, requestId, playerError);
+    }
     player.src = source;
     player.load();
     showPlayerStatus("Starting movie…");
@@ -2765,6 +3194,7 @@ async function playMovie(id, preview = false, offlineOnly = false) {
         offlineMovies.find(item => String(item.id) === String(id));
     if (!movie) return;
 
+    resetHeroTrailer();
     saveCurrentPlaybackProgress(true);
     activePlaybackMovie = null;
     activePlaybackIsPreview = false;
@@ -2843,7 +3273,7 @@ async function playMovie(id, preview = false, offlineOnly = false) {
     document.getElementById("videoModal").style.display = "block";
 
     try {
-        await loadPlayerSource(source, requestId, playerError);
+        await loadPlayerSource(source, requestId, playerError, movie, !playFromOffline && !movie.videoBlob);
     } catch (error) {
         if (requestId !== playerRequestId) return;
         playerError.textContent = error.message || "The video could not be loaded.";
@@ -2975,8 +3405,30 @@ player.addEventListener("seeking", stopPreviewAtLimit);
 player.addEventListener("error", () => {
     if (!player.currentSrc) return;
     const playerError = document.getElementById("playerError");
+    document.getElementById("playerStatus").style.display = "none";
     playerError.textContent = "This video format could not be played by your browser. Try an MP4 or WebM file.";
     playerError.style.display = "block";
+});
+
+document.getElementById("heroPrevious").addEventListener("click", () => renderHeroFeatured(heroIndex - 1));
+document.getElementById("heroNext").addEventListener("click", () => renderHeroFeatured(heroIndex + 1));
+document.getElementById("heroTrailer").addEventListener("timeupdate", stopHeroPreviewAtLimit);
+document.getElementById("heroTrailer").addEventListener("seeking", stopHeroPreviewAtLimit);
+document.getElementById("heroTrailer").addEventListener("pause", () => {
+    const trailer = document.getElementById("heroTrailer");
+    if (heroPreviewEndTime !== null && trailer.currentTime < heroPreviewEndTime && trailer.currentSrc) {
+        document.getElementById("heroPreviewStatus").textContent = "Preview paused.";
+    }
+});
+document.getElementById("heroTrailer").addEventListener("error", () => {
+    const trailer = document.getElementById("heroTrailer");
+    if (!trailer.currentSrc) return;
+    document.getElementById("heroPreviewStatus").textContent =
+        "This preview could not be played here. Try Watch Now to open the full player.";
+});
+document.getElementById("heroTrailer").addEventListener("ended", () => {
+    document.getElementById("heroPreviewStatus").textContent =
+        `Preview finished. Choose Watch Now to play ${heroMovies[heroIndex]?.title || "the movie"}.`;
 });
 
 registerOfflineServiceWorker();
@@ -2994,6 +3446,7 @@ loadPublicMovies()
     })
     .finally(() => {
         startMovieBackdropSlideshow();
+        renderHeroFeatured();
         renderMovies();
         renderTopRatedSlideshow();
     });

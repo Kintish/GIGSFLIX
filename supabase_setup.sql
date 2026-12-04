@@ -8,6 +8,7 @@ create table if not exists public.movies (
     allow_ratings boolean not null default true,
     poster_url text,
     video_url text,
+    video_qualities jsonb not null default '[]'::jsonb,
     poster_path text,
     video_path text,
     created_at timestamptz not null default now()
@@ -15,6 +16,9 @@ create table if not exists public.movies (
 
 alter table public.movies
     add column if not exists allow_offline_downloads boolean not null default false;
+
+alter table public.movies
+    add column if not exists video_qualities jsonb not null default '[]'::jsonb;
 
 create table if not exists public.movie_ratings (
     movie_id text not null references public.movies(id) on delete cascade,
