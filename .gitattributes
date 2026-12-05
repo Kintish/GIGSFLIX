@@ -25,3 +25,6 @@ assets/movies/raya-and-the-last-dragon-2021/movie.mp4 filter=lfs diff=lfs merge=
 assets/movies/wish-dragon-2021/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/luck-2022/movie.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/movies/luca-2021/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/diary-of-a-wimpy-kid-2021/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/sidelined-the-qb-and-me-2024/movie.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/movies/lethal-obsession-2007/movie.mp4 filter=lfs diff=lfs merge=lfs -text

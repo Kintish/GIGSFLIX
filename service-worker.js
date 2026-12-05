@@ -1,4 +1,4 @@
-const APP_CACHE = "gigsflix-app-v9";
+const APP_CACHE = "gigsflix-app-v10";
 const OFFLINE_MOVIES_CACHE = "gigsflix-offline-movies-v1";
 const APP_SHELL_URL = new URL("./", self.location.href).href;
 const STATIC_ASSETS = [
