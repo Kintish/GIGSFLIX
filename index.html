@@ -637,7 +637,7 @@ document.addEventListener("click", event => {
                     <select id="videoQualitySelect" aria-label="Video quality"></select>
                 </label>
                 <button id="pictureBoostButton" type="button" aria-pressed="true" onclick="togglePictureBoost()" title="Gentle brightness, contrast, and color adjustment; this does not restore missing source detail.">Picture Boost: On</button>
-                <button id="clearSoundButton" type="button" aria-pressed="false" disabled onclick="toggleClearSound()">Clear Sound unavailable</button>
+                <button id="clearSoundButton" type="button" aria-pressed="false" disabled hidden onclick="toggleClearSound()">Clear Sound</button>
                 <button id="fitModeButton" type="button" aria-pressed="false" onclick="toggleVideoFit()">Fit: Show all</button>
                 <button id="fullscreenButton" type="button" aria-pressed="false" onclick="toggleVideoFullscreen()">Full Screen</button>
             </div>
@@ -3047,9 +3047,10 @@ function supportsClearSoundSource(source) {
 function updateClearSoundControl(available) {
     clearSoundAvailable = available;
     clearSoundButton.disabled = !available;
+    clearSoundButton.hidden = !available;
     clearSoundButton.textContent = available
         ? `Clear Sound: ${clearSoundEnabled ? "On" : "Off"}`
-        : "Clear Sound unavailable";
+        : "Clear Sound";
     clearSoundButton.setAttribute("aria-pressed", String(available && clearSoundEnabled));
     clearSoundButton.title = available
         ? "Gentle playback EQ and volume smoothing; source detail is unchanged."
