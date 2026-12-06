@@ -136,6 +136,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .delete { background: #b00000; color: white; }
 .video-stage { position: relative; width: 100%; max-height: 70vh; aspect-ratio: 16 / 9; background: #000; }
 .movie-video { display: block; width: 100%; height: 100%; max-height: 70vh; object-fit: contain; background: black; }
+.movie-video.picture-boost { filter: brightness(1.02) contrast(1.06) saturate(1.03); }
 .movie-video[hidden] { display: none !important; }
 .video-stage.fill-screen .movie-video { object-fit: cover; }
 .video-display-controls { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100% - 20px); }
@@ -636,6 +637,7 @@ document.addEventListener("click", event => {
                     Quality
                     <select id="videoQualitySelect" aria-label="Video quality"></select>
                 </label>
+                <button id="pictureBoostButton" type="button" aria-pressed="true" onclick="togglePictureBoost()" title="Gentle brightness, contrast, and color adjustment; this does not restore missing source detail.">Picture Boost: On</button>
                 <button id="clearSoundButton" type="button" aria-pressed="false" disabled onclick="toggleClearSound()" title="Clear Sound is available for some movie sources.">Clear Sound unavailable</button>
                 <span id="clearSoundNotice" class="clear-sound-notice" role="status" aria-live="polite" hidden></span>
                 <button id="fitModeButton" type="button" aria-pressed="false" onclick="toggleVideoFit()">Fit: Show all</button>
@@ -3005,15 +3007,31 @@ let player = nativePlayer;
 const videoStage = document.getElementById("videoStage");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const fitModeButton = document.getElementById("fitModeButton");
+const pictureBoostButton = document.getElementById("pictureBoostButton");
 const clearSoundButton = document.getElementById("clearSoundButton");
 let clearSoundEnabled = true;
 let clearSoundAvailable = false;
+let pictureBoostEnabled = true;
 let clearSoundAudioContext = null;
 let clearSoundSourceNode = null;
 let clearSoundDryGain = null;
 let clearSoundWetGain = null;
 let activePlaybackSource = "";
 clearSoundPlayer.crossOrigin = "anonymous";
+
+function updatePictureBoostControl() {
+    for (const mediaPlayer of [nativePlayer, clearSoundPlayer]) {
+        mediaPlayer.classList.toggle("picture-boost", pictureBoostEnabled);
+    }
+    pictureBoostButton.textContent = `Picture Boost: ${pictureBoostEnabled ? "On" : "Off"}`;
+    pictureBoostButton.setAttribute("aria-pressed", String(pictureBoostEnabled));
+}
+updatePictureBoostControl();
+
+function togglePictureBoost() {
+    pictureBoostEnabled = !pictureBoostEnabled;
+    updatePictureBoostControl();
+}
 
 function supportsClearSoundSource(source) {
     if (!source) return false;
