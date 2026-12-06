@@ -143,7 +143,6 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .video-display-controls button { min-height: 44px; padding: 9px 12px; background: rgba(20,20,20,.88); color: white; border: 1px solid rgba(255,255,255,.35); }
 .video-display-controls button:hover { background: #e50914; }
 .video-display-controls button:disabled { cursor: not-allowed; opacity: .7; }
-.clear-sound-notice { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; color: #ddd; background: rgba(20,20,20,.88); border: 1px solid rgba(255,255,255,.2); font-size: .82rem; }
 .video-quality-control { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.35); border-radius: 5px; background: rgba(20,20,20,.88); color: white; font-size: 12px; }
 .video-display-controls .video-quality-control select { width: auto; min-height: 36px; margin: 0; padding: 6px; border: 1px solid #555; border-radius: 4px; background: #292929; color: white; font-size: 12px; }
 .quality-source-settings { margin: 0 0 14px; padding: 12px; border: 1px solid #444; border-radius: 8px; background: rgba(255,255,255,.025); }
@@ -638,8 +637,7 @@ document.addEventListener("click", event => {
                     <select id="videoQualitySelect" aria-label="Video quality"></select>
                 </label>
                 <button id="pictureBoostButton" type="button" aria-pressed="true" onclick="togglePictureBoost()" title="Gentle brightness, contrast, and color adjustment; this does not restore missing source detail.">Picture Boost: On</button>
-                <button id="clearSoundButton" type="button" aria-pressed="false" disabled onclick="toggleClearSound()" title="Clear Sound is available for some movie sources.">Clear Sound unavailable</button>
-                <span id="clearSoundNotice" class="clear-sound-notice" role="status" aria-live="polite" hidden></span>
+                <button id="clearSoundButton" type="button" aria-pressed="false" disabled onclick="toggleClearSound()">Clear Sound unavailable</button>
                 <button id="fitModeButton" type="button" aria-pressed="false" onclick="toggleVideoFit()">Fit: Show all</button>
                 <button id="fullscreenButton" type="button" aria-pressed="false" onclick="toggleVideoFullscreen()">Full Screen</button>
             </div>
@@ -3046,21 +3044,16 @@ function supportsClearSoundSource(source) {
     }
 }
 
-function updateClearSoundControl(available, unavailableReason) {
+function updateClearSoundControl(available) {
     clearSoundAvailable = available;
     clearSoundButton.disabled = !available;
-    const notice = document.getElementById("clearSoundNotice");
-    const reason = unavailableReason ||
-        "This movie source does not allow browser audio processing; original audio will play unchanged.";
     clearSoundButton.textContent = available
         ? `Clear Sound: ${clearSoundEnabled ? "On" : "Off"}`
         : "Clear Sound unavailable";
     clearSoundButton.setAttribute("aria-pressed", String(available && clearSoundEnabled));
     clearSoundButton.title = available
         ? "Gentle playback EQ and volume smoothing; source detail is unchanged."
-        : reason;
-    notice.hidden = available;
-    notice.textContent = available ? "" : reason;
+        : "";
 }
 
 function applyClearSoundMix() {
@@ -3163,9 +3156,7 @@ function selectPlayerForMovie(movie, playFromOffline) {
     } else {
         nativePlayer.removeAttribute("crossorigin");
         switchActivePlayer(nextPlayer, false);
-        updateClearSoundControl(false, supported
-            ? "This browser does not support Clear Sound; original audio will play unchanged."
-            : undefined);
+        updateClearSoundControl(false);
     }
 }
 
@@ -3194,7 +3185,7 @@ function fallbackToNativePlayer(error, playerError, requestId) {
     nativePlayer.preload = "auto";
     nativePlayer.poster = activePlaybackMovie ? activePlaybackMovie.poster || "" : "";
     nativePlayer.load();
-    updateClearSoundControl(false, "Clear Sound could not start in this browser; original audio is being used.");
+    updateClearSoundControl(false);
     playerError.textContent = "Clear Sound could not start; the original movie audio is being used.";
     playerError.style.display = "block";
     nativePlayer.addEventListener("loadedmetadata", () => {
