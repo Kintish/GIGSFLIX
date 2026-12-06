@@ -135,11 +135,14 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .analytics-empty { color: #888; font-size: 13px; }
 .delete { background: #b00000; color: white; }
 .video-stage { position: relative; width: 100%; max-height: 70vh; aspect-ratio: 16 / 9; background: #000; }
-#player { display: block; width: 100%; height: 100%; max-height: 70vh; object-fit: contain; background: black; }
-.video-stage.fill-screen #player { object-fit: cover; }
+.movie-video { display: block; width: 100%; height: 100%; max-height: 70vh; object-fit: contain; background: black; }
+.movie-video[hidden] { display: none !important; }
+.video-stage.fill-screen .movie-video { object-fit: cover; }
 .video-display-controls { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100% - 20px); }
 .video-display-controls button { min-height: 44px; padding: 9px 12px; background: rgba(20,20,20,.88); color: white; border: 1px solid rgba(255,255,255,.35); }
 .video-display-controls button:hover { background: #e50914; }
+.video-display-controls button:disabled { cursor: not-allowed; opacity: .7; }
+.clear-sound-notice { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; color: #ddd; background: rgba(20,20,20,.88); border: 1px solid rgba(255,255,255,.2); font-size: .82rem; }
 .video-quality-control { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.35); border-radius: 5px; background: rgba(20,20,20,.88); color: white; font-size: 12px; }
 .video-display-controls .video-quality-control select { width: auto; min-height: 36px; margin: 0; padding: 6px; border: 1px solid #555; border-radius: 4px; background: #292929; color: white; font-size: 12px; }
 .quality-source-settings { margin: 0 0 14px; padding: 12px; border: 1px solid #444; border-radius: 8px; background: rgba(255,255,255,.025); }
@@ -148,7 +151,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
 .quality-source-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .quality-source-grid label { min-width: 0; }
 #videoStage:fullscreen, #videoStage:-webkit-full-screen { width: 100vw; height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto; }
-#videoStage:fullscreen #player, #videoStage:-webkit-full-screen #player { width: 100%; height: 100%; max-height: none; }
+#videoStage:fullscreen .movie-video, #videoStage:-webkit-full-screen .movie-video { width: 100%; height: 100%; max-height: none; }
 #playerError { display: none; color: #ff7777; margin-top: 12px; }
 #playerStatus { display: none; color: #bbb; margin-top: 12px; }
 .player-title { margin: 15px 0; }
@@ -220,7 +223,7 @@ footer button { background: transparent; color: #aaa; margin-top: 15px; }
     .movie-info h3 { font-size: 14px; }
     .movie-info button { padding: 8px 6px; font-size: 12px; }
     .video-stage { max-height: 65vh; }
-    #player { max-height: 65vh; }
+    .movie-video { max-height: 65vh; }
     .video-display-controls { top: 6px; right: 6px; gap: 6px; }
     .video-display-controls button { min-height: 44px; padding: 8px; font-size: 12px; }
 }
@@ -626,12 +629,15 @@ document.addEventListener("click", event => {
             <button class="close" type="button" aria-label="Close video player" onclick="closePlayer()">&times;</button>
         </div>
         <div class="video-stage" id="videoStage">
-            <video id="player" controls playsinline preload="none"></video>
+            <video id="player" class="movie-video" controls playsinline preload="none"></video>
+            <video id="clearSoundPlayer" class="movie-video" controls playsinline preload="none" hidden></video>
             <div class="video-display-controls" role="group" aria-label="Video display settings">
                 <label class="video-quality-control" id="videoQualityControl" style="display:none">
                     Quality
                     <select id="videoQualitySelect" aria-label="Video quality"></select>
                 </label>
+                <button id="clearSoundButton" type="button" aria-pressed="false" disabled onclick="toggleClearSound()" title="Clear Sound is available for some movie sources.">Clear Sound unavailable</button>
+                <span id="clearSoundNotice" class="clear-sound-notice" role="status" aria-live="polite" hidden></span>
                 <button id="fitModeButton" type="button" aria-pressed="false" onclick="toggleVideoFit()">Fit: Show all</button>
                 <button id="fullscreenButton" type="button" aria-pressed="false" onclick="toggleVideoFullscreen()">Full Screen</button>
             </div>
@@ -2527,8 +2533,22 @@ function hideVideoQualityControl() {
     const control = document.getElementById("videoQualityControl");
     const select = document.getElementById("videoQualitySelect");
     control.style.display = "none";
+    select.disabled = false;
+    select.removeAttribute("title");
     select.replaceChildren();
     select.onchange = null;
+}
+
+function showSingleVideoQualityOption(label) {
+    const control = document.getElementById("videoQualityControl");
+    const select = document.getElementById("videoQualitySelect");
+    const option = document.createElement("option");
+    option.value = "unavailable";
+    option.textContent = label;
+    select.replaceChildren(option);
+    select.disabled = true;
+    select.title = "This title has only one available video source.";
+    control.style.display = "flex";
 }
 
 function showPlayerStatus(message) {
@@ -2563,13 +2583,31 @@ function loadHlsLibrary() {
 }
 
 function startPlayerPlayback(playerError, requestId) {
-    player.play().catch(() => {
+    const attemptPlayback = () => {
         if (requestId !== playerRequestId) return;
-        player.controls = true;
-        document.getElementById("playerStatus").style.display = "none";
-        playerError.textContent = "Press the play button to start this movie.";
-        playerError.style.display = "block";
-    });
+        player.play().catch(() => {
+            if (requestId !== playerRequestId) return;
+            player.controls = true;
+            document.getElementById("playerStatus").style.display = "none";
+            playerError.textContent = "Press the play button to start this movie.";
+            playerError.style.display = "block";
+        });
+    };
+
+    if (player === clearSoundPlayer && clearSoundAudioContext) {
+        const resume = clearSoundAudioContext.state === "running"
+            ? Promise.resolve()
+            : clearSoundAudioContext.resume();
+        resume.then(() => {
+            if (requestId !== playerRequestId) return;
+            attemptPlayback();
+        }).catch(error => {
+            fallbackToNativePlayer(error, playerError, requestId);
+        });
+        return;
+    }
+
+    attemptPlayback();
 }
 
 function updateRestartPlaybackButton() {
@@ -2694,8 +2732,7 @@ function renderVideoQualityOptions(hlsInstance) {
     select.replaceChildren();
 
     if (levels.length < 2) {
-        control.style.display = "none";
-        showPlayerStatus("Only one video quality is available for this title.");
+        showSingleVideoQualityOption("Only source available");
         return;
     }
 
@@ -2731,7 +2768,10 @@ function renderFileVideoQualityOptions(movie, defaultSource, requestId, playerEr
     const qualities = normalizeVideoQualities(movie.videoQualities)
         .filter(quality => quality.url !== defaultSource)
         .sort((a, b) => b.height - a.height);
-    if (!qualities.length) return;
+    if (!qualities.length) {
+        showSingleVideoQualityOption("Only source available");
+        return;
+    }
 
     const options = [{ value: "default", label: "Default", source: defaultSource }];
     const defaultOption = document.createElement("option");
@@ -2827,6 +2867,8 @@ async function loadPlayerSource(source, requestId, playerError, movie, allowQual
 
     if (allowQualitySelection) {
         renderFileVideoQualityOptions(movie, source, requestId, playerError);
+    } else {
+        showSingleVideoQualityOption("Only source available");
     }
     player.src = source;
     player.load();
@@ -2845,6 +2887,7 @@ async function playMovie(id, offlineOnly = false) {
     const playFromOffline = offlineOnly || (!navigator.onLine && Boolean(savedOfflineMovie));
     analyticsPlaybackMovie = playFromOffline ? null : movie;
     analyticsPlaybackRecorded = false;
+    selectPlayerForMovie(movie, playFromOffline);
     const player = document.getElementById("player");
     const playerError = document.getElementById("playerError");
     const requestId = ++playerRequestId;
@@ -2901,9 +2944,11 @@ async function playMovie(id, offlineOnly = false) {
     }
 
     player.pause();
+    if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
     player.removeAttribute("src");
     player.preload = "auto";
     player.load();
+    activePlaybackSource = source;
     activePlaybackMovie = movie;
     lastSavedPlaybackTime = 0;
     const savedProgress = getPlaybackProgress(movie.id);
@@ -2945,6 +2990,8 @@ function closePlayer() {
     player.load();
     document.getElementById("playerError").style.display = "none";
     document.getElementById("playerStatus").style.display = "none";
+    activePlaybackSource = "";
+    updateClearSoundControl(false);
     updateRestartPlaybackButton();
     closeModal("videoModal");
     renderContinueWatching().catch(error => {
@@ -2952,26 +2999,243 @@ function closePlayer() {
     });
 }
 
-const player = document.getElementById("player");
+const nativePlayer = document.getElementById("player");
+const clearSoundPlayer = document.getElementById("clearSoundPlayer");
+let player = nativePlayer;
 const videoStage = document.getElementById("videoStage");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const fitModeButton = document.getElementById("fitModeButton");
+const clearSoundButton = document.getElementById("clearSoundButton");
+let clearSoundEnabled = true;
+let clearSoundAvailable = false;
+let clearSoundAudioContext = null;
+let clearSoundSourceNode = null;
+let clearSoundDryGain = null;
+let clearSoundWetGain = null;
+let activePlaybackSource = "";
+clearSoundPlayer.crossOrigin = "anonymous";
 
-player.addEventListener("play", () => {
-    if (!analyticsPlaybackMovie || analyticsPlaybackRecorded) return;
-    analyticsPlaybackRecorded = true;
-    recordVisitorEvent("movie_play", analyticsPlaybackMovie);
-});
-player.addEventListener("waiting", () => {
-    if (!player.paused) showPlayerStatus("Buffering movie…");
-});
-player.addEventListener("playing", () => {
-    document.getElementById("playerStatus").style.display = "none";
-});
-player.addEventListener("loadedmetadata", restorePlaybackPosition);
-player.addEventListener("durationchange", restorePlaybackPosition);
-player.addEventListener("pause", () => saveCurrentPlaybackProgress(true));
-player.addEventListener("ended", clearCompletedPlaybackProgress);
+function supportsClearSoundSource(source) {
+    if (!source) return false;
+    try {
+        const url = new URL(source, document.baseURI);
+        const isLocalMedia = url.origin === window.location.origin &&
+            /\.(?:mp4|webm)$/i.test(url.pathname);
+        return isLocalMedia || url.hostname.toLowerCase() === "media.githubusercontent.com";
+    } catch (error) {
+        console.warn("Clear Sound could not inspect the movie source:", error);
+        return false;
+    }
+}
+
+function updateClearSoundControl(available, unavailableReason) {
+    clearSoundAvailable = available;
+    clearSoundButton.disabled = !available;
+    const notice = document.getElementById("clearSoundNotice");
+    const reason = unavailableReason ||
+        "This movie source does not allow browser audio processing; original audio will play unchanged.";
+    clearSoundButton.textContent = available
+        ? `Clear Sound: ${clearSoundEnabled ? "On" : "Off"}`
+        : "Clear Sound unavailable";
+    clearSoundButton.setAttribute("aria-pressed", String(available && clearSoundEnabled));
+    clearSoundButton.title = available
+        ? "Gentle playback EQ and volume smoothing; source detail is unchanged."
+        : reason;
+    notice.hidden = available;
+    notice.textContent = available ? "" : reason;
+}
+
+function applyClearSoundMix() {
+    if (!clearSoundAudioContext || !clearSoundDryGain || !clearSoundWetGain) return;
+    const now = clearSoundAudioContext.currentTime;
+    clearSoundDryGain.gain.setTargetAtTime(clearSoundEnabled ? 0 : 1, now, 0.025);
+    clearSoundWetGain.gain.setTargetAtTime(clearSoundEnabled ? 1 : 0, now, 0.025);
+}
+
+function initializeClearSoundGraph() {
+    if (clearSoundAudioContext && clearSoundSourceNode) return true;
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) return false;
+
+    try {
+        const context = new AudioContextConstructor();
+        const source = context.createMediaElementSource(clearSoundPlayer);
+        const dryGain = context.createGain();
+        const highPass = context.createBiquadFilter();
+        const clarity = context.createBiquadFilter();
+        const compressor = context.createDynamicsCompressor();
+        const makeupGain = context.createGain();
+        const wetGain = context.createGain();
+
+        highPass.type = "highpass";
+        highPass.frequency.value = 55;
+        highPass.Q.value = 0.707;
+        clarity.type = "peaking";
+        clarity.frequency.value = 2600;
+        clarity.Q.value = 0.8;
+        clarity.gain.value = 1.5;
+        compressor.threshold.value = -22;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 1.6;
+        compressor.attack.value = 0.008;
+        compressor.release.value = 0.25;
+        makeupGain.gain.value = 1.1;
+
+        source.connect(dryGain);
+        dryGain.connect(context.destination);
+        source.connect(highPass);
+        highPass.connect(clarity);
+        clarity.connect(compressor);
+        compressor.connect(makeupGain);
+        makeupGain.connect(wetGain);
+        wetGain.connect(context.destination);
+
+        clearSoundAudioContext = context;
+        clearSoundSourceNode = source;
+        clearSoundDryGain = dryGain;
+        clearSoundWetGain = wetGain;
+        applyClearSoundMix();
+        return true;
+    } catch (error) {
+        console.error("Clear Sound could not be initialized:", error);
+        return false;
+    }
+}
+
+function switchActivePlayer(nextPlayer, preserveBlobSource) {
+    if (player === nextPlayer) return;
+
+    const previousPlayer = player;
+    previousPlayer.pause();
+    if (!preserveBlobSource && previousPlayer.src.startsWith("blob:")) {
+        URL.revokeObjectURL(previousPlayer.src);
+    }
+    previousPlayer.removeAttribute("src");
+    previousPlayer.removeAttribute("poster");
+    previousPlayer.preload = "none";
+    previousPlayer.hidden = true;
+    previousPlayer.load();
+
+    nextPlayer.pause();
+    if (nextPlayer.src.startsWith("blob:") &&
+        (!preserveBlobSource || nextPlayer.src !== activePlaybackSource)) {
+        URL.revokeObjectURL(nextPlayer.src);
+    }
+    nextPlayer.removeAttribute("src");
+    nextPlayer.removeAttribute("poster");
+    nextPlayer.preload = "none";
+    nextPlayer.hidden = false;
+
+    nativePlayer.id = nextPlayer === nativePlayer ? "player" : "nativePlayer";
+    clearSoundPlayer.id = nextPlayer === clearSoundPlayer ? "player" : "clearSoundPlayer";
+    player = nextPlayer;
+}
+
+function selectPlayerForMovie(movie, playFromOffline) {
+    const source = movie.videoBlob ? window.location.href : movie.video;
+    const sourceIsLocal = movie.videoBlob || playFromOffline;
+    const supported = !isHlsSource(source) &&
+        (sourceIsLocal || supportsClearSoundSource(source));
+    clearSoundPlayer.crossOrigin = "anonymous";
+    const canEnhance = supported && initializeClearSoundGraph();
+    const nextPlayer = canEnhance ? clearSoundPlayer : nativePlayer;
+    if (canEnhance) {
+        switchActivePlayer(nextPlayer, false);
+        updateClearSoundControl(true);
+    } else {
+        nativePlayer.removeAttribute("crossorigin");
+        switchActivePlayer(nextPlayer, false);
+        updateClearSoundControl(false, supported
+            ? "This browser does not support Clear Sound; original audio will play unchanged."
+            : undefined);
+    }
+}
+
+function toggleClearSound() {
+    if (!clearSoundAvailable || player !== clearSoundPlayer) return;
+    clearSoundEnabled = !clearSoundEnabled;
+    applyClearSoundMix();
+    updateClearSoundControl(true);
+    if (clearSoundAudioContext.state !== "running") {
+        clearSoundAudioContext.resume().catch(error => {
+            fallbackToNativePlayer(error, document.getElementById("playerError"), playerRequestId);
+        });
+    }
+}
+
+function fallbackToNativePlayer(error, playerError, requestId) {
+    if (player !== clearSoundPlayer || requestId !== playerRequestId || !activePlaybackSource) return;
+    console.error("Clear Sound could not start; using original movie audio:", error);
+    const currentTime = clearSoundPlayer.currentTime;
+    const wasPlaying = !clearSoundPlayer.paused && !clearSoundPlayer.ended;
+    const source = activePlaybackSource;
+
+    nativePlayer.removeAttribute("crossorigin");
+    switchActivePlayer(nativePlayer, true);
+    nativePlayer.src = source;
+    nativePlayer.preload = "auto";
+    nativePlayer.poster = activePlaybackMovie ? activePlaybackMovie.poster || "" : "";
+    nativePlayer.load();
+    updateClearSoundControl(false, "Clear Sound could not start in this browser; original audio is being used.");
+    playerError.textContent = "Clear Sound could not start; the original movie audio is being used.";
+    playerError.style.display = "block";
+    nativePlayer.addEventListener("loadedmetadata", () => {
+        if (requestId !== playerRequestId || player !== nativePlayer) return;
+        if (currentTime > 0 && Number.isFinite(nativePlayer.duration) && nativePlayer.duration > 0) {
+            nativePlayer.currentTime = Math.min(currentTime, Math.max(0, nativePlayer.duration - 0.1));
+        }
+        if (wasPlaying) startPlayerPlayback(playerError, requestId);
+    }, { once: true });
+}
+
+for (const mediaPlayer of [nativePlayer, clearSoundPlayer]) {
+    mediaPlayer.addEventListener("play", () => {
+        if (mediaPlayer !== player) return;
+        if (mediaPlayer === clearSoundPlayer && clearSoundAudioContext.state !== "running") {
+            clearSoundAudioContext.resume().catch(error => {
+                fallbackToNativePlayer(error, document.getElementById("playerError"), playerRequestId);
+            });
+        }
+        if (!analyticsPlaybackMovie || analyticsPlaybackRecorded) return;
+        analyticsPlaybackRecorded = true;
+        recordVisitorEvent("movie_play", analyticsPlaybackMovie);
+    });
+    mediaPlayer.addEventListener("waiting", () => {
+        if (mediaPlayer === player && !mediaPlayer.paused) showPlayerStatus("Buffering movie…");
+    });
+    mediaPlayer.addEventListener("playing", () => {
+        if (mediaPlayer === player) document.getElementById("playerStatus").style.display = "none";
+    });
+    mediaPlayer.addEventListener("loadedmetadata", () => {
+        if (mediaPlayer === player) restorePlaybackPosition();
+    });
+    mediaPlayer.addEventListener("durationchange", () => {
+        if (mediaPlayer === player) restorePlaybackPosition();
+    });
+    mediaPlayer.addEventListener("pause", () => {
+        if (mediaPlayer === player) saveCurrentPlaybackProgress(true);
+    });
+    mediaPlayer.addEventListener("ended", () => {
+        if (mediaPlayer === player) clearCompletedPlaybackProgress();
+    });
+    mediaPlayer.addEventListener("webkitbeginfullscreen", () => {
+        if (mediaPlayer === player) updateFullscreenButton();
+    });
+    mediaPlayer.addEventListener("webkitendfullscreen", () => {
+        if (mediaPlayer === player) updateFullscreenButton();
+    });
+    mediaPlayer.addEventListener("timeupdate", () => {
+        if (mediaPlayer === player) saveCurrentPlaybackProgress();
+    });
+    mediaPlayer.addEventListener("error", () => {
+        if (mediaPlayer !== player || !mediaPlayer.currentSrc) return;
+        const playerError = document.getElementById("playerError");
+        document.getElementById("playerStatus").style.display = "none";
+        playerError.textContent = "This video format could not be played by your browser. Try an MP4 or WebM file.";
+        playerError.style.display = "block";
+    });
+}
+
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
         saveCurrentPlaybackProgress(true);
@@ -3022,18 +3286,6 @@ async function toggleVideoFullscreen() {
 
 document.addEventListener("fullscreenchange", updateFullscreenButton);
 document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
-player.addEventListener("webkitbeginfullscreen", updateFullscreenButton);
-player.addEventListener("webkitendfullscreen", updateFullscreenButton);
-player.addEventListener("timeupdate", () => {
-    saveCurrentPlaybackProgress();
-});
-player.addEventListener("error", () => {
-    if (!player.currentSrc) return;
-    const playerError = document.getElementById("playerError");
-    document.getElementById("playerStatus").style.display = "none";
-    playerError.textContent = "This video format could not be played by your browser. Try an MP4 or WebM file.";
-    playerError.style.display = "block";
-});
 
 document.getElementById("heroPrevious").addEventListener("click", () => renderHeroFeatured(heroIndex - 1));
 document.getElementById("heroNext").addEventListener("click", () => renderHeroFeatured(heroIndex + 1));
